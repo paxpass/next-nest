@@ -27,6 +27,8 @@ jobs:
           fi
           
           cd /home/ubuntu/bookslate
+          git checkout feature/google-calendar-integration
+          ls -la
           export POSTGRES_PASSWORD="${{ secrets.POSTGRES_PASSWORD }}"
           export SERVER_IP="${{ secrets.EC2_HOST }}"
           chmod +x deploy.sh

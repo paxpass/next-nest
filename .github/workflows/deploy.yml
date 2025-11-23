@@ -18,6 +18,14 @@ jobs:
         key: ${{ secrets.EC2_SSH_KEY }}
         port: 22
         script: |
+          # Clone or update repository
+          if [ ! -d "/home/ubuntu/bookslate" ]; then
+            git clone https://github.com/emiedonmokumo/next-nest.git /home/ubuntu/bookslate
+          else
+            cd /home/ubuntu/bookslate
+            git pull origin feature/google-calendar-integration
+          fi
+          
           cd /home/ubuntu/bookslate
           export POSTGRES_PASSWORD="${{ secrets.POSTGRES_PASSWORD }}"
           export SERVER_IP="${{ secrets.EC2_HOST }}"

@@ -17,7 +17,7 @@ services:
     build: ./api
     command: npm run start
     ports:
-      - "3000:3000"
+      - "3001:3001"
     environment:
       DATABASE_HOST: postgres
       DATABASE_PORT: 5432

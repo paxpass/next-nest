@@ -1,0 +1,45 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password123}
+      POSTGRES_DB: appointments_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./api
+    command: npm run start
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./api/.env
+    environment:
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_USER: postgres
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-password123}
+      DATABASE_NAME: appointments_db
+      NODE_ENV: production
+    depends_on:
+      - postgres
+
+  frontend:
+    build: ./web
+    ports:
+      - "80:3000"
+    env_file:
+      - ./web/.env.local
+    environment:
+      NEXT_PUBLIC_API_URL: http://${SERVER_IP:-localhost}:3000
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:

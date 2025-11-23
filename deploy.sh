@@ -13,7 +13,7 @@ echo "Using SERVER_IP: $SERVER_IP"
 # Pull latest changes if this is a git repository
 if [ -d ".git" ]; then
     echo "Pulling latest changes..."
-    git pull origin main
+    git pull origin feature/google-calendar-integration
 fi
 
 # Stop existing containers

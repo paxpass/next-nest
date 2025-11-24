@@ -48,7 +48,7 @@ jobs:
           export POSTGRES_PASSWORD="${{ secrets.POSTGRES_PASSWORD }}"
 
           echo "Stopping old containers..."
-          sudo docker compose down || true
+          sudo docker compose-down || true
 
           echo "Building and starting containers..."
           sudo docker compose-up --build -d

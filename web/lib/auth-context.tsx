@@ -1,6 +1,5 @@
 'use client'
 import React, { createContext, useContext, useEffect, useState } from 'react'
-import Cookies from 'js-cookie'
 import { authApi } from './api'
 
 interface User {
@@ -25,7 +24,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const token = Cookies.get('token')
+        const token = localStorage.getItem('token')
         if (!token) {
           setIsLoading(false)
           return
@@ -37,12 +36,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setUser(result.user)
         } else {
           // Token is invalid, remove it
-          Cookies.remove('token')
+          localStorage.removeItem('token')
           setUser(null)
         }
       } catch (error) {
         console.error('Token verification failed:', error)
-        Cookies.remove('token')
+        localStorage.removeItem('token')
         setUser(null)
       } finally {
         setIsLoading(false)
@@ -57,7 +56,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const response = await authApi.login({ email, password })
       const { access_token, user: userData } = response
       
-      Cookies.set('token', access_token, { expires: 1 })
+      localStorage.setItem('token', access_token)
       setUser(userData)
     } catch (error) {
       throw error
@@ -65,7 +64,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   const logout = () => {
-    Cookies.remove('token')
+    localStorage.removeItem('token')
     setUser(null)
   }
 

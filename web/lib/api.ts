@@ -1,5 +1,4 @@
 import axios from 'axios'
-import Cookies from 'js-cookie'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
 
@@ -12,7 +11,7 @@ const api = axios.create({
 
 // Add auth token to requests
 api.interceptors.request.use((config) => {
-  const token = Cookies.get('token')
+  const token = localStorage.getItem('token')
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
@@ -88,7 +87,7 @@ export const authApi = {
   },
 
   verifyToken: async () => {
-    const token = Cookies.get('token')
+    const token = localStorage.getItem('token')
     if (!token) {
       return { error: 'No token provided' }
     }

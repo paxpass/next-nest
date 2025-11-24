@@ -46,3 +46,4 @@ jobs:
           export GOOGLE_REDIRECT_URI="${{ secrets.GOOGLE_REDIRECT_URI }}"
           chmod +x deploy.sh
           ./deploy.sh
+        timeout: 600

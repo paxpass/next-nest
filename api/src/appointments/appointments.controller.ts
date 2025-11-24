@@ -42,7 +42,7 @@ export class AppointmentsController {
     return this.appointmentsService.findAll();
   }
 
-  @Get('stats/dashboard')
+  @Get('stats')
   @UseGuards(JwtAuthGuard, AdminGuard)
   async getDashboardStats() {
     return this.appointmentsService.getDashboardStats();

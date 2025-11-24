@@ -16,22 +16,30 @@ export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
 
-  // Check authentication on component mount
-
-  /*
+  // Check authentication status on mount
   useEffect(() => {
-    const checkAuth = () => {
-      const token = localStorage.getItem('token')
-      if (!token) {
+    const checkAuth = async () => {
+      try {
+        const token = localStorage.getItem('token')
+        if (!token) {
+          router.push('/login')
+          return
+        }
+
+        // For now, we'll just check if token exists
+        // In a real app, you'd want to verify the token with the backend
+        setIsAuthenticated(true)
+      } catch (error) {
+        console.error('Auth check failed:', error)
+        localStorage.removeItem('token')
         router.push('/login')
-        return
+      } finally {
+        setIsLoading(false)
       }
-      setIsAuthenticated(true)
-      setIsLoading(false)
     }
 
     checkAuth()
-  }, [router]) */
+  }, [router])
 
   // Show loading state while checking authentication
   if (isLoading) {

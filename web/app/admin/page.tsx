@@ -30,7 +30,7 @@ export default function AdminPage() {
     }
   }, [user, isLoading, router])
 
-  // Show loading state while checking authentication
+  // Show loading state while checking authentication or during SSR hydration
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">

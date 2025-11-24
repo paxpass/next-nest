@@ -12,13 +12,37 @@ const api = axios.create({
 // Add auth token to requests
 api.interceptors.request.use((config) => {
   if (typeof window !== 'undefined') {
-    const token = localStorage.getItem('token')
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`
+    try {
+      const token = localStorage.getItem('token')
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`
+      }
+    } catch (error) {
+      console.warn('Failed to access localStorage in request interceptor:', error)
     }
   }
   return config
 })
+
+// Handle auth errors
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401 && typeof window !== 'undefined') {
+      // Token is invalid, clear it
+      try {
+        localStorage.removeItem('token')
+      } catch (e) {
+        console.warn('Failed to clear invalid token:', e)
+      }
+      // Optionally redirect to login
+      if (window.location.pathname.startsWith('/admin')) {
+        window.location.href = '/login'
+      }
+    }
+    return Promise.reject(error)
+  }
+)
 
 // Types
 export interface User {
@@ -93,12 +117,17 @@ export const authApi = {
       return { error: 'Not in browser environment' }
     }
     
-    const token = localStorage.getItem('token')
-    if (!token) {
-      return { error: 'No token provided' }
+    try {
+      const token = localStorage.getItem('token')
+      if (!token) {
+        return { error: 'No token provided' }
+      }
+      const response = await api.get('/auth/verify')
+      return response.data
+    } catch (error) {
+      console.error('Token verification error:', error)
+      throw error
     }
-    const response = await api.get('/auth/verify')
-    return response.data
   },
 }
 

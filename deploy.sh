@@ -40,5 +40,5 @@ echo "Checking service status..."
 sudo docker-compose ps
 
 echo "Deployment complete!"
-echo "Frontend: http://$SERVER_IP"
+# echo "Frontend: http://$SERVER_IP"
 echo "Backend API: http://$SERVER_IP:3000"

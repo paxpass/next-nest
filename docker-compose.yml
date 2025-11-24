@@ -31,14 +31,14 @@ services:
     depends_on:
       - postgres
 
-  frontend:
-    build: ./web
-    ports:
-      - "80:3000"
-    environment:
-      NEXT_PUBLIC_API_URL: http://${SERVER_IP:-localhost}:3000
-    depends_on:
-      - backend
+#  frontend:
+#    build: ./web
+#    ports:
+#      - "80:3000"
+#    environment:
+#      NEXT_PUBLIC_API_URL: http://${SERVER_IP:-localhost}:3000
+#    depends_on:
+#      - backend
 
 volumes:
   postgres_data:

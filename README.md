@@ -41,7 +41,7 @@ A modern, full-stack appointment booking application with seamless Google Calend
 ### Infrastructure
 - **Database**: PostgreSQL 15
 - **Containerization**: Docker & Docker Compose
-- **Deployment**: AWS EC2 ready
+- **Deployment**: Multi-platform (AWS, GCP, DigitalOcean, Heroku, Railway, VPS)
 
 ## 📋 Prerequisites
 
@@ -152,26 +152,7 @@ For detailed setup instructions, see [CALENDAR_SETUP.md](api/CALENDAR_SETUP.md).
 
 ## 🚀 Deployment
 
-### AWS EC2 Deployment
-```bash
-# Launch Ubuntu 22.04 LTS instance
-# Configure security groups (ports 22, 80, 3000)
-
-# Connect and setup
-ssh -i your-key.pem ubuntu@YOUR_EC2_IP
-sudo apt update && sudo apt install docker.io docker-compose git -y
-
-# Clone and deploy
-git clone https://github.com/emiedonmokumo/next-nest.git
-cd next-nest
-export POSTGRES_PASSWORD="your-secure-password"
-export SERVER_IP="YOUR_EC2_IP"
-./deploy.sh
-```
-
-For complete deployment instructions, see [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md).
-
-### Docker Production
+### Docker Production (Recommended)
 ```bash
 # Build and start all services
 docker-compose up --build -d
@@ -179,6 +160,61 @@ docker-compose up --build -d
 # Check logs
 docker-compose logs -f
 ```
+
+### Cloud Platforms
+
+#### AWS EC2
+```bash
+# Launch Ubuntu 22.04 LTS instance with security groups (ports 22, 80, 3000, 3001)
+ssh -i your-key.pem ubuntu@YOUR_EC2_IP
+sudo apt update && sudo apt install docker.io docker-compose git -y
+git clone https://github.com/emiedonmokumo/next-nest.git
+cd next-nest && docker-compose up --build -d
+```
+
+#### Google Cloud Platform
+```bash
+# Using Compute Engine
+gcloud compute instances create bookslate-server \
+  --image-family=ubuntu-2204-lts --image-project=ubuntu-os-cloud
+# SSH and deploy with Docker
+```
+
+#### DigitalOcean Droplet
+```bash
+# Create Ubuntu droplet, then:
+ssh root@YOUR_DROPLET_IP
+apt update && apt install docker.io docker-compose git -y
+git clone https://github.com/emiedonmokumo/next-nest.git
+cd next-nest && docker-compose up --build -d
+```
+
+#### Heroku
+```bash
+# Using Heroku CLI
+heroku create your-bookslate-app
+heroku addons:create heroku-postgresql:hobby-dev
+git push heroku main
+```
+
+#### Railway
+```bash
+# Connect GitHub repo to Railway
+# Add PostgreSQL service
+# Deploy automatically from Git
+```
+
+### VPS/Self-Hosted
+```bash
+# Any Linux server with Docker
+sudo apt update && sudo apt install docker.io docker-compose git -y
+git clone https://github.com/emiedonmokumo/next-nest.git
+cd next-nest
+# Configure environment variables
+docker-compose up --build -d
+```
+
+For detailed deployment instructions, see [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md).
 
 ## 📖 API Documentation
 
@@ -258,14 +294,25 @@ docker-compose restart postgres
 **Google Calendar Not Syncing**
 ```bash
 # Check calendar connection status
-curl http://localhost:3001/auth/calendar/status
+curl http://YOUR_SERVER_URL:3001/auth/calendar/status
 # Reconnect if needed through admin panel
 ```
 
 **Port Already in Use**
 ```bash
-# Kill processes on ports 3000/3001
+# Linux/Mac: Kill processes on ports 3000/3001
 sudo lsof -ti:3000,3001 | xargs kill -9
+
+# Windows: Find and kill process
+netstat -ano | findstr :3000
+taskkill /PID <PID> /F
+```
+
+**Environment Variables Not Loading**
+```bash
+# Ensure .env files are in correct locations:
+# ./api/.env (backend config)
+# ./web/.env.local (frontend config)
 ```
 
 ## 📧 Support

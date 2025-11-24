@@ -1,4 +1,16 @@
 import axios from 'axios'
+import type {
+  User,
+  CreateUserDto,
+  UpdateUserDto,
+  Appointment,
+  CreateAppointmentDto,
+  UpdateAppointmentDto,
+  CalendarEvent,
+  CalendarConnectionStatus,
+  AvailableSlot,
+  LoginCredentials
+} from '@/types'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
 
@@ -36,74 +48,9 @@ api.interceptors.response.use(
   }
 )
 
-// Types based on your backend entities
-export interface User {
-  id: string
-  email: string
-  firstName?: string
-  lastName?: string
-  role: 'admin' | 'user'
-  isActive: boolean
-  createdAt: string
-  updatedAt: string
-}
-
-export interface CreateUserDto {
-  email: string
-  password: string
-  firstName?: string
-  lastName?: string
-  role?: 'admin' | 'user'
-}
-
-export interface Appointment {
-  id: string
-  name: string
-  email: string
-  preferredDateTime: string
-  notes?: string
-  status: 'pending' | 'confirmed' | 'cancelled' | 'completed'
-  googleEventId?: string
-  user: User
-  createdAt: string
-  updatedAt: string
-}
-
-export interface CreateAppointmentDto {
-  name: string
-  email: string
-  preferredDateTime: string
-  notes?: string
-  userId?: string
-}
-
-export interface UpdateAppointmentDto {
-  name?: string
-  email?: string
-  preferredDateTime?: string
-  notes?: string
-}
-
-export interface CalendarEvent {
-  eventId: string
-  htmlLink: string
-  status: string
-}
-
-export interface CalendarConnectionStatus {
-  message: string
-  connected: boolean
-  adminEmail: string
-}
-
-export interface AvailableSlot {
-  startTime: string
-  endTime: string
-}
-
 // Auth API
 export const authApi = {
-  login: async (credentials: { email: string; password: string }) => {
+  login: async (credentials: LoginCredentials) => {
     const response = await api.post('/auth/login', credentials)
     return response.data
   },
@@ -164,7 +111,7 @@ export const usersApi = {
     return response.data
   },
 
-  updateUser: async (id: string, userData: Partial<CreateUserDto>) => {
+  updateUser: async (id: string, userData: UpdateUserDto) => {
     const response = await api.patch(`/users/${id}`, userData)
     return response.data
   },

@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { appointmentsApi, Appointment } from '@/lib/api'
+import { appointmentsApi } from '@/lib/api'
+import type { Appointment } from '@/types'
 import { useAuth } from '@/lib/auth-context'
 import { Calendar, Clock, User, Mail, MessageSquare, Eye, CheckCircle, XCircle, Trash2, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'

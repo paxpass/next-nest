@@ -4,8 +4,9 @@ import { useState, useEffect } from 'react'
 import { Calendar, Clock, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import { toast } from 'sonner'
-import { calendarApi, appointmentsApi, AvailableSlot } from '@/lib/api'
+import { calendarApi, appointmentsApi } from '@/lib/api'
 import { formatDate, formatTime } from '@/lib/utils'
+import { AvailableSlot } from '@/types'
 
 export default function BookAppointmentPage() {
   const [selectedDate, setSelectedDate] = useState('')

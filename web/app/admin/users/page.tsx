@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { usersApi, User, CreateUserDto } from '@/lib/api'
+import { usersApi } from '@/lib/api'
+import type { User, CreateUserDto, UpdateUserDto } from '@/types'
 import { useAuth } from '@/lib/auth-context'
 import { Users, UserPlus, Mail, Shield, UserX, Edit, Trash2, ArrowLeft, Eye, EyeOff } from 'lucide-react'
 import Link from 'next/link'
@@ -75,7 +76,7 @@ export default function UsersPage() {
     }
   }
 
-  const handleUpdateUser = async (userId: string, updates: Partial<CreateUserDto>) => {
+  const handleUpdateUser = async (userId: string, updates: UpdateUserDto) => {
     try {
       await usersApi.updateUser(userId, updates)
       toast.success('User updated successfully')

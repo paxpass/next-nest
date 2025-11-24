@@ -30,9 +30,8 @@ api.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       authToken = null
-      if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {
-        window.location.href = '/login'
-      }
+      // Don't auto-redirect, let the UI handle it
+      console.warn('Authentication failed:', error.response?.data?.message)
     }
     return Promise.reject(error)
   }

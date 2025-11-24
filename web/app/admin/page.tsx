@@ -2,8 +2,6 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { useQuery } from '@tanstack/react-query'
-import { authApi, appointmentsApi } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Calendar, Settings, Users, Clock, AlertCircle, CheckCircle, LinkIcon, Unlink } from 'lucide-react'
 import Link from 'next/link'
@@ -14,25 +12,14 @@ export default function AdminPage() {
   const [isConnecting, setIsConnecting] = useState(false)
   const [isDisconnecting, setIsDisconnecting] = useState(false)
 
-  // Query calendar connection status
-  const { data: calendarStatus, isLoading: calendarLoading, refetch } = useQuery({
-    queryKey: ['calendar-status'],
-    queryFn: authApi.getCalendarStatus,
-  })
-
-  // Query dashboard statistics
-  const { data: dashboardStats, isLoading: statsLoading } = useQuery({
-    queryKey: ['dashboard-stats'],
-    queryFn: appointmentsApi.getDashboardStats,
-  })
-
   const handleConnectCalendar = async () => {
     setIsConnecting(true)
     try {
-      const { authUrl } = await authApi.getGoogleAuthUrl()
-      window.location.href = authUrl
+      // Mock function for now
+      toast.success('Calendar connection feature coming soon')
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Failed to get Google auth URL')
+      toast.error('Failed to connect calendar')
+    } finally {
       setIsConnecting(false)
     }
   }
@@ -40,11 +27,10 @@ export default function AdminPage() {
   const handleDisconnectCalendar = async () => {
     setIsDisconnecting(true)
     try {
-      await authApi.disconnectCalendar()
-      toast.success('Calendar disconnected successfully')
-      refetch()
+      // Mock function for now
+      toast.success('Calendar disconnected')
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Failed to disconnect calendar')
+      toast.error('Failed to disconnect calendar')
     } finally {
       setIsDisconnecting(false)
     }
@@ -80,7 +66,7 @@ export default function AdminPage() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
-              <div className="flex-shrink-0">
+              <div className="shrink-0">
                 <Clock className="h-8 w-8 text-blue-600" />
               </div>
               <div className="ml-5 w-0 flex-1">
@@ -89,7 +75,7 @@ export default function AdminPage() {
                     Total Appointments
                   </dt>
                   <dd className="text-lg font-medium text-gray-900">
-                    {statsLoading ? '...' : dashboardStats?.totalAppointments || 0}
+                    0
                   </dd>
                 </dl>
               </div>
@@ -98,7 +84,7 @@ export default function AdminPage() {
 
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
-              <div className="flex-shrink-0">
+              <div className="shrink-0">
                 <AlertCircle className="h-8 w-8 text-yellow-600" />
               </div>
               <div className="ml-5 w-0 flex-1">
@@ -107,7 +93,7 @@ export default function AdminPage() {
                     Pending
                   </dt>
                   <dd className="text-lg font-medium text-gray-900">
-                    {statsLoading ? '...' : dashboardStats?.pendingCount || 0}
+                    0
                   </dd>
                 </dl>
               </div>
@@ -116,7 +102,7 @@ export default function AdminPage() {
 
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
-              <div className="flex-shrink-0">
+              <div className="shrink-0">
                 <CheckCircle className="h-8 w-8 text-green-600" />
               </div>
               <div className="ml-5 w-0 flex-1">
@@ -125,7 +111,7 @@ export default function AdminPage() {
                     Confirmed
                   </dt>
                   <dd className="text-lg font-medium text-gray-900">
-                    {statsLoading ? '...' : dashboardStats?.confirmedCount || 0}
+                    0
                   </dd>
                 </dl>
               </div>
@@ -134,7 +120,7 @@ export default function AdminPage() {
 
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
-              <div className="flex-shrink-0">
+              <div className="shrink-0">
                 <Users className="h-8 w-8 text-purple-600" />
               </div>
               <div className="ml-5 w-0 flex-1">
@@ -143,7 +129,7 @@ export default function AdminPage() {
                     Total Users
                   </dt>
                   <dd className="text-lg font-medium text-gray-900">
-                    {statsLoading ? '...' : dashboardStats?.totalUsers || 0}
+                    0
                   </dd>
                 </dl>
               </div>
@@ -160,68 +146,31 @@ export default function AdminPage() {
             </p>
           </div>
           <div className="p-6">
-            {calendarLoading ? (
-              <div className="flex items-center justify-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-                <span className="ml-3 text-gray-600">Checking calendar status...</span>
-              </div>
-            ) : calendarStatus ? (
-              <div className="flex items-center justify-between">
-                <div className="flex items-center">
-                  {calendarStatus.connected ? (
-                    <>
-                      <CheckCircle className="h-8 w-8 text-green-600 mr-3" />
-                      <div>
-                        <h3 className="text-lg font-medium text-green-900">
-                          Calendar Connected
-                        </h3>
-                        <p className="text-sm text-green-700">
-                          Connected to: {calendarStatus.adminEmail}
-                        </p>
-                        <p className="text-xs text-green-600 mt-1">
-                          Appointments will automatically sync to Google Calendar
-                        </p>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <AlertCircle className="h-8 w-8 text-yellow-600 mr-3" />
-                      <div>
-                        <h3 className="text-lg font-medium text-yellow-900">
-                          Calendar Not Connected
-                        </h3>
-                        <p className="text-sm text-yellow-700">
-                          Connect your Google Calendar to enable automatic appointment sync
-                        </p>
-                        <p className="text-xs text-yellow-600 mt-1">
-                          Admin email: {calendarStatus.adminEmail}
-                        </p>
-                      </div>
-                    </>
-                  )}
-                </div>
-                <div className="flex space-x-3">
-                  {calendarStatus.connected ? (
-                    <Button
-                      variant="outline"
-                      onClick={handleDisconnectCalendar}
-                      disabled={isDisconnecting}
-                    >
-                      <Unlink className="h-4 w-4 mr-2" />
-                      {isDisconnecting ? 'Disconnecting...' : 'Disconnect'}
-                    </Button>
-                  ) : (
-                    <Button
-                      onClick={handleConnectCalendar}
-                      disabled={isConnecting}
-                    >
-                      <LinkIcon className="h-4 w-4 mr-2" />
-                      {isConnecting ? 'Connecting...' : 'Connect Google Calendar'}
-                    </Button>
-                  )}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center">
+                <AlertCircle className="h-8 w-8 text-yellow-600 mr-3" />
+                <div>
+                  <h3 className="text-lg font-medium text-yellow-900">
+                    Calendar Not Connected
+                  </h3>
+                  <p className="text-sm text-yellow-700">
+                    Connect your Google Calendar to enable automatic appointment sync
+                  </p>
+                  <p className="text-xs text-yellow-600 mt-1">
+                    Feature coming soon
+                  </p>
                 </div>
               </div>
-            ) : null}
+              <div className="flex space-x-3">
+                <Button
+                  onClick={handleConnectCalendar}
+                  disabled={isConnecting}
+                >
+                  <LinkIcon className="h-4 w-4 mr-2" />
+                  {isConnecting ? 'Connecting...' : 'Connect Google Calendar'}
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
 

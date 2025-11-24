@@ -24,6 +24,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const checkAuth = async () => {
       try {
+        // Check if we're in the browser environment
+        if (typeof window === 'undefined') {
+          setIsLoading(false)
+          return
+        }
+
         const token = localStorage.getItem('token')
         if (!token) {
           setIsLoading(false)
@@ -35,13 +41,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (result.user) {
           setUser(result.user)
         } else {
-          // Token is invalid, remove it
-          localStorage.removeItem('token')
+          if (typeof window !== 'undefined') {
+            localStorage.removeItem('token')
+          }
           setUser(null)
         }
       } catch (error) {
         console.error('Token verification failed:', error)
-        localStorage.removeItem('token')
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem('token')
+        }
         setUser(null)
       } finally {
         setIsLoading(false)
@@ -56,7 +65,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const response = await authApi.login({ email, password })
       const { access_token, user: userData } = response
       
-      localStorage.setItem('token', access_token)
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('token', access_token)
+      }
       setUser(userData)
     } catch (error) {
       throw error
@@ -64,7 +75,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   const logout = () => {
-    localStorage.removeItem('token')
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('token')
+    }
     setUser(null)
   }
 

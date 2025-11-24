@@ -17,6 +17,8 @@ export default function AdminPage() {
   const [isLoading, setIsLoading] = useState(true)
 
   // Check authentication on component mount
+
+  /*
   useEffect(() => {
     const checkAuth = () => {
       const token = localStorage.getItem('token')
@@ -29,7 +31,7 @@ export default function AdminPage() {
     }
 
     checkAuth()
-  }, [router])
+  }, [router]) */
 
   // Show loading state while checking authentication
   if (isLoading) {

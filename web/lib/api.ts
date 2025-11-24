@@ -9,38 +9,17 @@ const api = axios.create({
   },
 })
 
-// Fallback storage for when localStorage is not available
-let memoryStorage: { [key: string]: string } = {}
+// Store token reference for API calls
+let authToken: string | null = null
 
-// Safe token retrieval function
-const getToken = (): string | null => {
-  if (typeof window === 'undefined') return null
-  
-  try {
-    const token = localStorage.getItem('token')
-    if (token) return token
-  } catch (error) {
-    console.warn('localStorage access failed, checking memory storage:', error)
-  }
-  
-  // Fallback to memory storage
-  return memoryStorage['token'] || null
+export const setApiToken = (token: string | null) => {
+  authToken = token
 }
 
 // Add auth token to requests
 api.interceptors.request.use((config) => {
-  if (typeof window !== 'undefined') {
-    try {
-      const token = getToken()
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`
-        console.log('Token added to request')
-      } else {
-        console.log('No token available for request')
-      }
-    } catch (error) {
-      console.warn('Failed to add token to request:', error)
-    }
+  if (authToken) {
+    config.headers.Authorization = `Bearer ${authToken}`
   }
   return config
 })
@@ -49,19 +28,9 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    console.log('API response error:', error.response?.status, error.response?.data)
-    
-    if (error.response?.status === 401 && typeof window !== 'undefined') {
-      console.log('401 error, clearing token and redirecting')
-      // Token is invalid, clear it
-      try {
-        localStorage.removeItem('token')
-        delete memoryStorage['token']
-      } catch (e) {
-        console.warn('Failed to clear invalid token:', e)
-      }
-      // Optionally redirect to login
-      if (window.location.pathname.startsWith('/admin')) {
+    if (error.response?.status === 401) {
+      authToken = null
+      if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {
         window.location.href = '/login'
       }
     }
@@ -138,25 +107,11 @@ export const authApi = {
   },
 
   verifyToken: async () => {
-    if (typeof window === 'undefined') {
-      return { error: 'Not in browser environment' }
+    if (!authToken) {
+      return { error: 'No token provided' }
     }
-    
-    try {
-      const token = getToken()
-      console.log('Verifying token:', token ? 'token exists' : 'no token')
-      
-      if (!token) {
-        return { error: 'No token provided' }
-      }
-      
-      const response = await api.get('/auth/verify')
-      console.log('Token verification response:', response.data)
-      return response.data
-    } catch (error) {
-      console.error('Token verification error:', error)
-      throw error
-    }
+    const response = await api.get('/auth/verify')
+    return response.data
   },
 }
 

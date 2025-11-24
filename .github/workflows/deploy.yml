@@ -18,6 +18,15 @@ jobs:
         key: ${{ secrets.EC2_SSH_KEY }}
         port: 22
         script: |
+          # Debug: Show connection info
+          echo "=== SSH Connection Successful ==="
+          echo "Connected to: $(hostname)"
+          echo "User: $(whoami)"
+          echo "Current directory: $(pwd)"
+          echo "Date: $(date)"
+          echo "System info: $(uname -a)"
+          echo "================================="
+          
           # Install Docker if not present
           if ! command -v docker &> /dev/null; then
             echo "Installing Docker..."

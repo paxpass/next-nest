@@ -1,6 +1,6 @@
-import { Controller, Post, Body, Get, Query, UseGuards } from '@nestjs/common';
+import { Controller, Post, Body, Get, Query, UseGuards, Request } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { LoginDto, CalendarConnectionDto } from '../users/user.dto';
+import { LoginDto } from '../users/user.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { AdminGuard } from './guards/admin.guard';
 
@@ -11,6 +11,18 @@ export class AuthController {
   @Post('login')
   async login(@Body() loginDto: LoginDto) {
     return this.authService.login(loginDto);
+  }
+
+  @Get('verify')
+  @UseGuards(JwtAuthGuard)
+  async verifyToken(@Request() req) {
+    return {
+      user: {
+        id: req.user.id,
+        email: req.user.email,
+        isAdmin: req.user.isAdmin,
+      },
+    };
   }
 
   @Get('google/url')

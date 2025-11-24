@@ -31,14 +31,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           return
         }
 
-        // For now, we'll assume token is valid and decode user info
-        // In a real app, you'd want to verify the token with the backend
-        // For demonstration, we'll set a mock admin user if token exists
-        setUser({
-          id: '1',
-          email: 'admin@example.com',
-          isAdmin: true
-        })
+        // Verify token with backend and get real user data
+        const result = await authApi.verifyToken()
+        if (result.user) {
+          setUser(result.user)
+        } else {
+          // Token is invalid, remove it
+          Cookies.remove('token')
+          setUser(null)
+        }
       } catch (error) {
         console.error('Token verification failed:', error)
         Cookies.remove('token')

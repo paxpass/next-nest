@@ -40,10 +40,9 @@ export default function AdminPage() {
     )
   }
 
-  // Don't render anything if not authenticated (will redirect)
-  if (!user || !user.isAdmin) {
-    return null
-  }
+  // if (!user || !user.isAdmin) {
+  //   return null
+  // }
 
   // Query calendar connection status
   const { data: calendarStatus, isLoading: calendarLoading, refetch } = useQuery({

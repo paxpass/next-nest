@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import { Calendar, Clock, Shield, Users } from "lucide-react";
 import Link from "next/link";
 
@@ -14,10 +13,10 @@ export default function Home() {
           </div>
           <nav className="ml-auto flex items-center space-x-4">
             <Link href="/login">
-              <Button variant="ghost">Login</Button>
+              <button className="px-4 py-2 text-gray-600 hover:text-gray-900 transition-colors">Login</button>
             </Link>
             <Link href="/book">
-              <Button>Book Appointment</Button>
+              <button className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">Book Appointment</button>
             </Link>
           </nav>
         </div>
@@ -37,16 +36,16 @@ export default function Home() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-6">
               <Link href="/book">
-                <Button size="lg" className="text-lg px-8">
+                <button className="inline-flex items-center px-8 py-3 text-lg font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors">
                   <Clock className="mr-2 h-5 w-5" />
                   Book Now
-                </Button>
+                </button>
               </Link>
               <Link href="/admin">
-                <Button variant="outline" size="lg" className="text-lg px-8">
+                <button className="inline-flex items-center px-8 py-3 text-lg font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
                   <Shield className="mr-2 h-5 w-5" />
                   Admin Portal
-                </Button>
+                </button>
               </Link>
             </div>
           </div>

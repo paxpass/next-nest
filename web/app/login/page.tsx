@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Button } from '@/components/ui/button'
 import { Calendar, Eye, EyeOff } from 'lucide-react'
 import Link from 'next/link'
 import { toast } from 'sonner'
@@ -91,13 +90,13 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <Button
+            <button
               type="submit"
               className="group relative w-full flex justify-center"
               disabled={isLoading}
             >
               {isLoading ? 'Signing in...' : 'Sign in as Admin'}
-            </Button>
+            </button>
           </div>
 
           <div className="text-center">

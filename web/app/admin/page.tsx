@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Button } from '@/components/ui/button'
 import { Calendar, Settings, Users, Clock, AlertCircle, CheckCircle, LinkIcon, Unlink } from 'lucide-react'
 import Link from 'next/link'
 import { toast } from 'sonner'
@@ -48,14 +47,14 @@ export default function AdminPage() {
                 Manage appointments, users, and calendar integration
               </p>
             </div>
-            <Button
+            <button
               onClick={() => {
                 router.push('/login')
               }}
-              variant="outline"
+              className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
             >
               Sign Out
-            </Button>
+            </button>
           </div>
         </div>
       </header>
@@ -162,13 +161,14 @@ export default function AdminPage() {
                 </div>
               </div>
               <div className="flex space-x-3">
-                <Button
+                <button
                   onClick={handleConnectCalendar}
                   disabled={isConnecting}
+                  className="inline-flex items-center px-4 py-2 text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   <LinkIcon className="h-4 w-4 mr-2" />
                   {isConnecting ? 'Connecting...' : 'Connect Google Calendar'}
-                </Button>
+                </button>
               </div>
             </div>
           </div>
@@ -182,7 +182,7 @@ export default function AdminPage() {
           <div className="p-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Link href="/admin/appointments">
-                <Button variant="outline" className="w-full justify-start h-auto p-4">
+                <button className="w-full text-left p-4 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition-colors">
                   <div className="text-left">
                     <div className="flex items-center mb-2">
                       <Calendar className="h-5 w-5 text-blue-600 mr-2" />
@@ -192,11 +192,11 @@ export default function AdminPage() {
                       View, confirm, and manage all appointments
                     </p>
                   </div>
-                </Button>
+                </button>
               </Link>
 
               <Link href="/admin/users">
-                <Button variant="outline" className="w-full justify-start h-auto p-4">
+                <button className="w-full text-left p-4 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition-colors">
                   <div className="text-left">
                     <div className="flex items-center mb-2">
                       <Users className="h-5 w-5 text-purple-600 mr-2" />
@@ -206,11 +206,11 @@ export default function AdminPage() {
                       View and manage user accounts
                     </p>
                   </div>
-                </Button>
+                </button>
               </Link>
 
               <Link href="/admin/calendar">
-                <Button variant="outline" className="w-full justify-start h-auto p-4">
+                <button className="w-full text-left p-4 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition-colors">
                   <div className="text-left">
                     <div className="flex items-center mb-2">
                       <Settings className="h-5 w-5 text-gray-600 mr-2" />
@@ -220,7 +220,7 @@ export default function AdminPage() {
                       Configure calendar integration and availability
                     </p>
                   </div>
-                </Button>
+                </button>
               </Link>
             </div>
           </div>

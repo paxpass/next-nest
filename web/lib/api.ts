@@ -97,7 +97,18 @@ export const authApi = {
 // Users API
 export const usersApi = {
   createUser: async (userData: CreateUserDto) => {
-    const response = await api.post('/users', userData)
+    const response = await api.post('/users/register', userData)
+    return response.data
+  },
+
+  createUserAsAdmin: async (userData: CreateUserDto) => {
+    // Convert role to isAdmin for backend compatibility
+    const backendData = {
+      email: userData.email,
+      password: userData.password,
+      isAdmin: userData.role === 'admin'
+    }
+    const response = await api.post('/users/admin/create', backendData)
     return response.data
   },
 

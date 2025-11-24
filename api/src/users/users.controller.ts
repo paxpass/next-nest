@@ -22,6 +22,12 @@ export class UsersController {
     return user;
   }
 
+  @Post('admin/create')
+  @UseGuards(JwtAuthGuard, AdminGuard)
+  async createUser(@Body() createUserDto: CreateUserDto): Promise<UserResponseDto> {
+    return this.usersService.create(createUserDto);
+  }
+
   @Get()
   @UseGuards(JwtAuthGuard, AdminGuard)
   async findAll(): Promise<UserResponseDto[]> {

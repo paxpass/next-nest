@@ -30,10 +30,19 @@ export default function AdminPage() {
     const loadDashboardData = async () => {
       if (isAuthenticated) {
         try {
+          console.log('Loading dashboard data...')
           const [stats, calendar] = await Promise.all([
-            appointmentsApi.getDashboardStats(),
-            authApi.getCalendarStatus()
+            appointmentsApi.getDashboardStats().catch(err => {
+              console.error('Stats API failed:', err)
+              return null
+            }),
+            authApi.getCalendarStatus().catch(err => {
+              console.error('Calendar status API failed:', err)
+              return { connected: false, message: 'Failed to check status', adminEmail: 'unknown' }
+            })
           ])
+          console.log('Dashboard stats:', stats)
+          console.log('Calendar status:', calendar)
           setDashboardStats(stats)
           setCalendarStatus(calendar)
         } catch (error) {
@@ -76,11 +85,18 @@ export default function AdminPage() {
   }
 
   const handleConnectCalendar = async () => {
+    console.log('Attempting to connect calendar...')
     setIsConnecting(true)
     try {
-      const { authUrl } = await authApi.getGoogleAuthUrl()
-      window.location.href = authUrl
+      const response = await authApi.getGoogleAuthUrl()
+      console.log('Google auth URL response:', response)
+      if (response.authUrl) {
+        window.location.href = response.authUrl
+      } else {
+        toast.error('No auth URL received from server')
+      }
     } catch (error: any) {
+      console.error('Connect calendar error:', error)
       toast.error(error?.response?.data?.message || 'Failed to get Google auth URL')
       setIsConnecting(false)
     }
@@ -215,10 +231,10 @@ export default function AdminPage() {
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
                 <span className="ml-3 text-gray-600">Checking calendar status...</span>
               </div>
-            ) : calendarStatus ? (
+            ) : (
               <div className="flex items-center justify-between">
                 <div className="flex items-center">
-                  {calendarStatus.connected ? (
+                  {calendarStatus?.connected ? (
                     <>
                       <CheckCircle className="h-8 w-8 text-green-600 mr-3" />
                       <div>
@@ -243,15 +259,17 @@ export default function AdminPage() {
                         <p className="text-sm text-yellow-700">
                           Connect your Google Calendar to enable automatic appointment sync
                         </p>
-                        <p className="text-xs text-yellow-600 mt-1">
-                          Admin email: {calendarStatus.adminEmail}
-                        </p>
+                        {calendarStatus?.adminEmail && (
+                          <p className="text-xs text-yellow-600 mt-1">
+                            Admin email: {calendarStatus.adminEmail}
+                          </p>
+                        )}
                       </div>
                     </>
                   )}
                 </div>
                 <div className="flex space-x-3">
-                  {calendarStatus.connected ? (
+                  {calendarStatus?.connected ? (
                     <button
                       onClick={handleDisconnectCalendar}
                       disabled={isDisconnecting}
@@ -272,7 +290,7 @@ export default function AdminPage() {
                   )}
                 </div>
               </div>
-            ) : null}
+            )}
           </div>
         </div>
 

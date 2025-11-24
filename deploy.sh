@@ -23,11 +23,28 @@ sudo docker-compose down
 
 # Build and start services
 echo "Building and starting services..."
-sudo docker-compose up --build
+sudo docker-compose up -d --build
 
-# Wait for services to be ready
-echo "Waiting for services to start..."
-# sleep 60
+# Show logs in real-time while waiting
+echo "Monitoring service startup..."
+timeout 300 sudo docker-compose logs -f &
+LOGS_PID=$!
+
+# Simple wait with periodic status checks
+echo "Waiting for services to be ready (max 5 minutes)..."
+for i in {1..60}; do
+    echo "Check $i/60..."
+    
+    # Check if all containers are running
+    if sudo docker-compose ps | grep -q "Up"; then
+        echo "Services are starting up..."
+    fi
+    
+    sleep 5
+done
+
+# Stop the log monitoring
+kill $LOGS_PID 2>/dev/null || true
 
 # Check if services are running
 echo "Checking service status..."

@@ -102,11 +102,13 @@ export const usersApi = {
   },
 
   createUserAsAdmin: async (userData: CreateUserDto) => {
-    // Convert role to isAdmin for backend compatibility
+    // Send the data directly as the backend now expects isAdmin
     const backendData = {
       email: userData.email,
       password: userData.password,
-      isAdmin: userData.role === 'admin'
+      firstName: userData.firstName,
+      lastName: userData.lastName,
+      isAdmin: userData.isAdmin
     }
     const response = await api.post('/users/admin/create', backendData)
     return response.data

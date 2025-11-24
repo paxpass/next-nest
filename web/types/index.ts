@@ -4,8 +4,7 @@ export interface User {
   email: string
   firstName?: string
   lastName?: string
-  role: 'admin' | 'user'
-  isActive: boolean
+  isAdmin: boolean
   createdAt: string
   updatedAt: string
 }
@@ -15,15 +14,14 @@ export interface CreateUserDto {
   password: string
   firstName?: string
   lastName?: string
-  role?: 'admin' | 'user'
+  isAdmin?: boolean
 }
 
 export interface UpdateUserDto {
   email?: string
   firstName?: string
   lastName?: string
-  role?: 'admin' | 'user'
-  isActive?: boolean
+  isAdmin?: boolean
 }
 
 // Appointment types

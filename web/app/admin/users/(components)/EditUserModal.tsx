@@ -19,7 +19,7 @@ export default function EditUserModal({ user, onClose, onSubmit }: EditUserModal
       email: editingUser.email,
       firstName: editingUser.firstName,
       lastName: editingUser.lastName,
-      role: editingUser.role
+      isAdmin: editingUser.isAdmin
     })
     
     onClose()
@@ -71,8 +71,8 @@ export default function EditUserModal({ user, onClose, onSubmit }: EditUserModal
                 Role
               </label>
               <select
-                value={editingUser.role}
-                onChange={(e) => setEditingUser({...editingUser, role: e.target.value as 'admin' | 'user'})}
+                value={editingUser.isAdmin ? 'admin' : 'user'}
+                onChange={(e) => setEditingUser({...editingUser, isAdmin: e.target.value === 'admin'})}
                 className="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
               >
                 <option value="user">User</option>

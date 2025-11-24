@@ -16,7 +16,7 @@ export default function CreateUserForm({ isOpen, onClose, onSubmit }: CreateUser
     password: '',
     firstName: '',
     lastName: '',
-    role: 'user'
+    isAdmin: false
   })
   const [showPassword, setShowPassword] = useState(false)
 
@@ -35,7 +35,7 @@ export default function CreateUserForm({ isOpen, onClose, onSubmit }: CreateUser
       password: '',
       firstName: '',
       lastName: '',
-      role: 'user'
+      isAdmin: false
     })
     setShowPassword(false)
   }
@@ -46,7 +46,7 @@ export default function CreateUserForm({ isOpen, onClose, onSubmit }: CreateUser
       password: '',
       firstName: '',
       lastName: '',
-      role: 'user'
+      isAdmin: false
     })
     setShowPassword(false)
     onClose()
@@ -125,8 +125,8 @@ export default function CreateUserForm({ isOpen, onClose, onSubmit }: CreateUser
               Role
             </label>
             <select
-              value={createForm.role || 'user'}
-              onChange={(e) => setCreateForm({...createForm, role: e.target.value as 'admin' | 'user'})}
+              value={createForm.isAdmin ? 'admin' : 'user'}
+              onChange={(e) => setCreateForm({...createForm, isAdmin: e.target.value === 'admin'})}
               className="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
             >
               <option value="user">User</option>

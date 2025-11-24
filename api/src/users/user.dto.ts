@@ -9,6 +9,14 @@ export class CreateUserDto {
   password: string;
 
   @IsOptional()
+  @IsString()
+  firstName?: string;
+
+  @IsOptional()
+  @IsString()
+  lastName?: string;
+
+  @IsOptional()
   @IsBoolean()
   isAdmin?: boolean;
 }
@@ -24,6 +32,8 @@ export class LoginDto {
 export class UserResponseDto {
   id: string;
   email: string;
+  firstName?: string;
+  lastName?: string;
   isAdmin: boolean;
   createdAt: Date;
   updatedAt: Date;

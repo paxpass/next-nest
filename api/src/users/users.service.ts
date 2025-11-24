@@ -13,7 +13,7 @@ export class UsersService {
   ) {}
 
   async create(createUserDto: CreateUserDto): Promise<UserResponseDto> {
-    const { email, password, isAdmin = false } = createUserDto;
+    const { email, password, firstName, lastName, isAdmin = false } = createUserDto;
 
     // Check if user already exists
     const existingUser = await this.usersRepository.findOne({
@@ -32,6 +32,8 @@ export class UsersService {
     const user = this.usersRepository.create({
       email,
       password: hashedPassword,
+      firstName,
+      lastName,
       isAdmin,
     });
 
@@ -121,6 +123,8 @@ export class UsersService {
     return {
       id: user.id,
       email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
       isAdmin: user.isAdmin,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,

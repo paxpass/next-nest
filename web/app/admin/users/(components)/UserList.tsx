@@ -15,12 +15,8 @@ export default function UserList({
   onEditUser, 
   onDeleteUser 
 }: UserListProps) {
-  const getRoleColor = (role: string) => {
-    switch (role) {
-      case 'admin': return 'bg-purple-100 text-purple-800'
-      case 'user': return 'bg-blue-100 text-blue-800'
-      default: return 'bg-gray-100 text-gray-800'
-    }
+  const getRoleColor = (isAdmin: boolean) => {
+    return isAdmin ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'
   }
 
   return (
@@ -55,8 +51,8 @@ export default function UserList({
                         : user.email
                       }
                     </h3>
-                    <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full mr-2 ${getRoleColor(user.role)}`}>
-                      {user.role}
+                    <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full mr-2 ${getRoleColor(user.isAdmin)}`}>
+                      {user.isAdmin ? 'admin' : 'user'}
                     </span>
                   </div>
                   
@@ -67,7 +63,7 @@ export default function UserList({
                     </div>
                     <div className="flex items-center">
                       <Shield className="h-4 w-4 mr-2" />
-                      {user.role === 'admin' ? 'Administrator' : 'Regular User'}
+                      {user.isAdmin ? 'Administrator' : 'Regular User'}
                     </div>
                     <div>
                       Joined: {format(parseISO(user.createdAt), 'MMM dd, yyyy')}

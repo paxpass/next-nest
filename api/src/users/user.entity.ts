@@ -12,6 +12,12 @@ export class User {
   @Column()
   password: string; // Will be hashed
 
+  @Column({ nullable: true })
+  firstName?: string;
+
+  @Column({ nullable: true })
+  lastName?: string;
+
   @Column({ default: false })
   isAdmin: boolean;
 

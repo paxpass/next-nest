@@ -2,7 +2,6 @@
 
 import { useEffect, useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { authApi } from '@/lib/api'
 import { Calendar, CheckCircle, AlertCircle } from 'lucide-react'
 import Link from 'next/link'
 
@@ -11,41 +10,6 @@ function GoogleCallbackContent() {
   const [message, setMessage] = useState('')
   const router = useRouter()
   const searchParams = useSearchParams()
-
-  useEffect(() => {
-    const handleCallback = async () => {
-      const code = searchParams.get('code')
-      const error = searchParams.get('error')
-
-      if (error) {
-        setStatus('error')
-        setMessage('Authorization was cancelled or failed')
-        return
-      }
-
-      if (!code) {
-        setStatus('error')
-        setMessage('No authorization code received')
-        return
-      }
-
-      try {
-        await authApi.handleGoogleCallback(code)
-        setStatus('success')
-        setMessage('Calendar connected successfully!')
-        
-        // Redirect to admin page after 2 seconds
-        setTimeout(() => {
-          router.push('/admin')
-        }, 2000)
-      } catch (error: any) {
-        setStatus('error')
-        setMessage(error?.response?.data?.message || 'Failed to connect calendar')
-      }
-    }
-
-    handleCallback()
-  }, [searchParams, router])
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">

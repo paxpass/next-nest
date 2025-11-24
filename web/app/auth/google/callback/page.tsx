@@ -2,7 +2,9 @@
 
 import { useEffect, useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { authApi } from '@/lib/api'
 import { Calendar, CheckCircle, AlertCircle } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import Link from 'next/link'
 
 function GoogleCallbackContent() {
@@ -10,6 +12,41 @@ function GoogleCallbackContent() {
   const [message, setMessage] = useState('')
   const router = useRouter()
   const searchParams = useSearchParams()
+
+  useEffect(() => {
+    const handleCallback = async () => {
+      const code = searchParams.get('code')
+      const error = searchParams.get('error')
+
+      if (error) {
+        setStatus('error')
+        setMessage('Authorization was cancelled or failed')
+        return
+      }
+
+      if (!code) {
+        setStatus('error')
+        setMessage('No authorization code received')
+        return
+      }
+
+      try {
+        await authApi.handleGoogleCallback(code)
+        setStatus('success')
+        setMessage('Calendar connected successfully!')
+        
+        // Redirect to admin page after 2 seconds
+        setTimeout(() => {
+          router.push('/admin')
+        }, 2000)
+      } catch (error: any) {
+        setStatus('error')
+        setMessage(error?.response?.data?.message || 'Failed to connect calendar')
+      }
+    }
+
+    handleCallback()
+  }, [searchParams, router])
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -33,7 +70,7 @@ function GoogleCallbackContent() {
             <p className="text-green-700 mb-6">{message}</p>
             <p className="text-sm text-gray-600 mb-4">Redirecting to admin dashboard...</p>
             <Link href="/admin">
-              <button>Go to Admin Dashboard</button>
+              <Button>Go to Admin Dashboard</Button>
             </Link>
           </div>
         )}
@@ -45,14 +82,14 @@ function GoogleCallbackContent() {
             <p className="text-red-700 mb-6">{message}</p>
             <div className="space-y-3">
               <Link href="/admin">
-                <button className="w-full">
+                <Button className="w-full">
                   Try Again
-                </button>
+                </Button>
               </Link>
               <Link href="/">
-                <button className="w-full">
+                <Button variant="outline" className="w-full">
                   Back to Home
-                </button>
+                </Button>
               </Link>
             </div>
           </div>

@@ -40,9 +40,9 @@ jobs:
           cd /home/ubuntu/bookslate
           git checkout feature/google-calendar-integration
           export POSTGRES_PASSWORD="${{ secrets.POSTGRES_PASSWORD }}"
-          export SERVER_IP="${{ secrets.EC2_HOST }}"
-          export GOOGLE_CLIENT_ID="${{ secrets.GOOGLE_CLIENT_ID }}"
-          export GOOGLE_CLIENT_SECRET="${{ secrets.GOOGLE_CLIENT_SECRET }}"
-          export GOOGLE_REDIRECT_URI="${{ secrets.GOOGLE_REDIRECT_URI }}"
+          # export SERVER_IP="${{ secrets.EC2_HOST }}"
+          # export GOOGLE_CLIENT_ID="${{ secrets.GOOGLE_CLIENT_ID }}"
+          # export GOOGLE_CLIENT_SECRET="${{ secrets.GOOGLE_CLIENT_SECRET }}"
+          # export GOOGLE_REDIRECT_URI="${{ secrets.GOOGLE_REDIRECT_URI }}"
           chmod +x deploy.sh
           ./deploy.sh

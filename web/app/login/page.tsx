@@ -2,30 +2,27 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Button } from '@/components/ui/button'
 import { Calendar, Eye, EyeOff } from 'lucide-react'
 import Link from 'next/link'
 import { toast } from 'sonner'
+import { useAuth } from '@/lib/auth-context'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const [isLoading, setIsLoading] = useState(false)
+  const { login, isLoading } = useAuth()
   const router = useRouter()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setIsLoading(true)
 
     try {
-      // await login(email, password)
-      toast.success('Admin login successful!')
+      await login(email, password)
+      toast.success('Login successful!')
       router.push('/admin')
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Login failed')
-    } finally {
-      setIsLoading(false)
+      toast.error(error?.message || 'Login failed')
     }
   }
 
@@ -91,13 +88,13 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <Button
+            <button
               type="submit"
-              className="group relative w-full flex justify-center"
+              className="group relative w-full flex justify-center px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
               disabled={isLoading}
             >
               {isLoading ? 'Signing in...' : 'Sign in as Admin'}
-            </Button>
+            </button>
           </div>
 
           <div className="text-center">

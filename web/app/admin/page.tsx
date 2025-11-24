@@ -1,25 +1,93 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { Button } from '@/components/ui/button'
+import { authApi, appointmentsApi } from '@/lib/api'
+import { useAuth } from '@/lib/auth-context'
 import { Calendar, Settings, Users, Clock, AlertCircle, CheckCircle, LinkIcon, Unlink } from 'lucide-react'
 import Link from 'next/link'
 import { toast } from 'sonner'
 
 export default function AdminPage() {
   const router = useRouter()
+  const { user, logout, isLoading } = useAuth()
   const [isConnecting, setIsConnecting] = useState(false)
   const [isDisconnecting, setIsDisconnecting] = useState(false)
+  const [dashboardStats, setDashboardStats] = useState<any>(null)
+  const [calendarStatus, setCalendarStatus] = useState<any>(null)
+  const [statsLoading, setStatsLoading] = useState(true)
+  const [calendarLoading, setCalendarLoading] = useState(true)
+
+  // Redirect if not authenticated or not admin
+  useEffect(() => {
+    if (!isLoading) {
+      if (!user) {
+        router.push('/login')
+        return
+      }
+      if (user.role !== 'admin') {
+        router.push('/login')
+        return
+      }
+    }
+  }, [user, isLoading, router])
+
+  // Load dashboard data
+  useEffect(() => {
+    const loadDashboardData = async () => {
+      if (user && user.role === 'admin') {
+        try {
+          const [stats, calendar] = await Promise.all([
+            appointmentsApi.getDashboardStats(),
+            authApi.getCalendarStatus()
+          ])
+          setDashboardStats(stats)
+          setCalendarStatus(calendar)
+        } catch (error) {
+          console.error('Failed to load dashboard data:', error)
+        } finally {
+          setStatsLoading(false)
+          setCalendarLoading(false)
+        }
+      }
+    }
+
+    loadDashboardData()
+  }, [user])
+
+  // Show loading state while checking authentication
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <span className="ml-3 text-gray-600">Checking authentication...</span>
+      </div>
+    )
+  }
+
+  // if (!user || user.role !== 'admin') {
+  //   return null
+  // }
+
+  const refetchCalendarStatus = async () => {
+    try {
+      setCalendarLoading(true)
+      const status = await authApi.getCalendarStatus()
+      setCalendarStatus(status)
+    } catch (error) {
+      console.error('Failed to fetch calendar status:', error)
+    } finally {
+      setCalendarLoading(false)
+    }
+  }
 
   const handleConnectCalendar = async () => {
     setIsConnecting(true)
     try {
-      // Mock function for now
-      toast.success('Calendar connection feature coming soon')
+      const { authUrl } = await authApi.getGoogleAuthUrl()
+      window.location.href = authUrl
     } catch (error: any) {
-      toast.error('Failed to connect calendar')
-    } finally {
+      toast.error(error?.response?.data?.message || 'Failed to get Google auth URL')
       setIsConnecting(false)
     }
   }
@@ -27,10 +95,11 @@ export default function AdminPage() {
   const handleDisconnectCalendar = async () => {
     setIsDisconnecting(true)
     try {
-      // Mock function for now
-      toast.success('Calendar disconnected')
+      await authApi.disconnectCalendar()
+      toast.success('Calendar disconnected successfully')
+      await refetchCalendarStatus()
     } catch (error: any) {
-      toast.error('Failed to disconnect calendar')
+      toast.error(error?.response?.data?.message || 'Failed to disconnect calendar')
     } finally {
       setIsDisconnecting(false)
     }
@@ -48,14 +117,15 @@ export default function AdminPage() {
                 Manage appointments, users, and calendar integration
               </p>
             </div>
-            <Button
+            <button
               onClick={() => {
+                logout()
                 router.push('/login')
               }}
-              variant="outline"
+              className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
             >
               Sign Out
-            </Button>
+            </button>
           </div>
         </div>
       </header>
@@ -75,7 +145,7 @@ export default function AdminPage() {
                     Total Appointments
                   </dt>
                   <dd className="text-lg font-medium text-gray-900">
-                    0
+                    {statsLoading ? '...' : dashboardStats?.totalAppointments || 0}
                   </dd>
                 </dl>
               </div>
@@ -93,7 +163,7 @@ export default function AdminPage() {
                     Pending
                   </dt>
                   <dd className="text-lg font-medium text-gray-900">
-                    0
+                    {statsLoading ? '...' : dashboardStats?.pendingCount || 0}
                   </dd>
                 </dl>
               </div>
@@ -111,7 +181,7 @@ export default function AdminPage() {
                     Confirmed
                   </dt>
                   <dd className="text-lg font-medium text-gray-900">
-                    0
+                    {statsLoading ? '...' : dashboardStats?.confirmedCount || 0}
                   </dd>
                 </dl>
               </div>
@@ -129,7 +199,7 @@ export default function AdminPage() {
                     Total Users
                   </dt>
                   <dd className="text-lg font-medium text-gray-900">
-                    0
+                    {statsLoading ? '...' : dashboardStats?.totalUsers || 0}
                   </dd>
                 </dl>
               </div>
@@ -146,31 +216,69 @@ export default function AdminPage() {
             </p>
           </div>
           <div className="p-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center">
-                <AlertCircle className="h-8 w-8 text-yellow-600 mr-3" />
-                <div>
-                  <h3 className="text-lg font-medium text-yellow-900">
-                    Calendar Not Connected
-                  </h3>
-                  <p className="text-sm text-yellow-700">
-                    Connect your Google Calendar to enable automatic appointment sync
-                  </p>
-                  <p className="text-xs text-yellow-600 mt-1">
-                    Feature coming soon
-                  </p>
+            {calendarLoading ? (
+              <div className="flex items-center justify-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                <span className="ml-3 text-gray-600">Checking calendar status...</span>
+              </div>
+            ) : calendarStatus ? (
+              <div className="flex items-center justify-between">
+                <div className="flex items-center">
+                  {calendarStatus.connected ? (
+                    <>
+                      <CheckCircle className="h-8 w-8 text-green-600 mr-3" />
+                      <div>
+                        <h3 className="text-lg font-medium text-green-900">
+                          Calendar Connected
+                        </h3>
+                        <p className="text-sm text-green-700">
+                          Connected to: {calendarStatus.adminEmail}
+                        </p>
+                        <p className="text-xs text-green-600 mt-1">
+                          Appointments will automatically sync to Google Calendar
+                        </p>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <AlertCircle className="h-8 w-8 text-yellow-600 mr-3" />
+                      <div>
+                        <h3 className="text-lg font-medium text-yellow-900">
+                          Calendar Not Connected
+                        </h3>
+                        <p className="text-sm text-yellow-700">
+                          Connect your Google Calendar to enable automatic appointment sync
+                        </p>
+                        <p className="text-xs text-yellow-600 mt-1">
+                          Admin email: {calendarStatus.adminEmail}
+                        </p>
+                      </div>
+                    </>
+                  )}
+                </div>
+                <div className="flex space-x-3">
+                  {calendarStatus.connected ? (
+                    <button
+                      onClick={handleDisconnectCalendar}
+                      disabled={isDisconnecting}
+                      className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50"
+                    >
+                      <Unlink className="h-4 w-4 mr-2" />
+                      {isDisconnecting ? 'Disconnecting...' : 'Disconnect'}
+                    </button>
+                  ) : (
+                    <button
+                      onClick={handleConnectCalendar}
+                      disabled={isConnecting}
+                      className="inline-flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-md text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                    >
+                      <LinkIcon className="h-4 w-4 mr-2" />
+                      {isConnecting ? 'Connecting...' : 'Connect Google Calendar'}
+                    </button>
+                  )}
                 </div>
               </div>
-              <div className="flex space-x-3">
-                <Button
-                  onClick={handleConnectCalendar}
-                  disabled={isConnecting}
-                >
-                  <LinkIcon className="h-4 w-4 mr-2" />
-                  {isConnecting ? 'Connecting...' : 'Connect Google Calendar'}
-                </Button>
-              </div>
-            </div>
+            ) : null}
           </div>
         </div>
 
@@ -181,8 +289,8 @@ export default function AdminPage() {
           </div>
           <div className="p-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Link href="/admin/appointments">
-                <Button variant="outline" className="w-full justify-start h-auto p-4">
+              <Link href="/admin/appointments" className="block">
+                <div className="w-full justify-start h-auto p-4 border border-gray-300 rounded-md hover:bg-gray-50 cursor-pointer">
                   <div className="text-left">
                     <div className="flex items-center mb-2">
                       <Calendar className="h-5 w-5 text-blue-600 mr-2" />
@@ -192,11 +300,11 @@ export default function AdminPage() {
                       View, confirm, and manage all appointments
                     </p>
                   </div>
-                </Button>
+                </div>
               </Link>
 
-              <Link href="/admin/users">
-                <Button variant="outline" className="w-full justify-start h-auto p-4">
+              <Link href="/admin/users" className="block">
+                <div className="w-full justify-start h-auto p-4 border border-gray-300 rounded-md hover:bg-gray-50 cursor-pointer">
                   <div className="text-left">
                     <div className="flex items-center mb-2">
                       <Users className="h-5 w-5 text-purple-600 mr-2" />
@@ -206,11 +314,11 @@ export default function AdminPage() {
                       View and manage user accounts
                     </p>
                   </div>
-                </Button>
+                </div>
               </Link>
 
-              <Link href="/admin/calendar">
-                <Button variant="outline" className="w-full justify-start h-auto p-4">
+              <Link href="/admin/calendar" className="block">
+                <div className="w-full justify-start h-auto p-4 border border-gray-300 rounded-md hover:bg-gray-50 cursor-pointer">
                   <div className="text-left">
                     <div className="flex items-center mb-2">
                       <Settings className="h-5 w-5 text-gray-600 mr-2" />
@@ -220,7 +328,7 @@ export default function AdminPage() {
                       Configure calendar integration and availability
                     </p>
                   </div>
-                </Button>
+                </div>
               </Link>
             </div>
           </div>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { authApi, appointmentsApi } from '@/lib/api'
@@ -13,66 +13,17 @@ export default function AdminPage() {
   const router = useRouter()
   const [isConnecting, setIsConnecting] = useState(false)
   const [isDisconnecting, setIsDisconnecting] = useState(false)
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
-  const [isLoading, setIsLoading] = useState(true)
-
-  // Check authentication on component mount
-  useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        const token = localStorage.getItem('token')
-        if (!token) {
-          router.push('/login')
-          return
-        }
-        
-        // Verify token with your auth API
-        const response = await authApi.verifyToken()
-        if (response.isAdmin) {
-          setIsAuthenticated(true)
-        } else {
-          toast.error('Access denied. Admin privileges required.')
-          router.push('/')
-        }
-      } catch (error) {
-        console.error('Auth verification failed:', error)
-        localStorage.removeItem('token') // Clear invalid token
-        router.push('/login')
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    checkAuth()
-  }, [router])
-
-  // Show loading state while checking authentication
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-        <span className="ml-3 text-gray-600">Verifying access...</span>
-      </div>
-    )
-  }
-
-  // Don't render anything if not authenticated (will redirect)
-  if (!isAuthenticated) {
-    return null
-  }
 
   // Query calendar connection status
   const { data: calendarStatus, isLoading: calendarLoading, refetch } = useQuery({
     queryKey: ['calendar-status'],
     queryFn: authApi.getCalendarStatus,
-    enabled: isAuthenticated,
   })
 
   // Query dashboard statistics
   const { data: dashboardStats, isLoading: statsLoading } = useQuery({
     queryKey: ['dashboard-stats'],
     queryFn: appointmentsApi.getDashboardStats,
-    enabled: isAuthenticated,
   })
 
   const handleConnectCalendar = async () => {

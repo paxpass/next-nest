@@ -23,14 +23,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
-    const token = Cookies.get('token')
-    if (token) {
-      // Validate token and get user info
-      // For now, we'll just set loading to false
-      setIsLoading(false)
-    } else {
-      setIsLoading(false)
+    const checkAuth = async () => {
+      try {
+        const token = Cookies.get('token')
+        if (!token) {
+          setIsLoading(false)
+          return
+        }
+
+        // For now, we'll assume token is valid and decode user info
+        // In a real app, you'd want to verify the token with the backend
+        // For demonstration, we'll set a mock admin user if token exists
+        setUser({
+          id: '1',
+          email: 'admin@example.com',
+          isAdmin: true
+        })
+      } catch (error) {
+        console.error('Token verification failed:', error)
+        Cookies.remove('token')
+        setUser(null)
+      } finally {
+        setIsLoading(false)
+      }
     }
+
+    checkAuth()
   }, [])
 
   const login = async (email: string, password: string) => {

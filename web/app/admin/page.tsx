@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { authApi, appointmentsApi } from '@/lib/api'
+import { useAuth } from '@/lib/auth-context'
 import { Button } from '@/components/ui/button'
 import { Calendar, Settings, Users, Clock, AlertCircle, CheckCircle, LinkIcon, Unlink } from 'lucide-react'
 import Link from 'next/link'
@@ -11,35 +12,23 @@ import { toast } from 'sonner'
 
 export default function AdminPage() {
   const router = useRouter()
+  const { user, logout, isLoading } = useAuth()
   const [isConnecting, setIsConnecting] = useState(false)
   const [isDisconnecting, setIsDisconnecting] = useState(false)
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
-  const [isLoading, setIsLoading] = useState(true)
 
-  // Check authentication status on mount
+  // Redirect if not authenticated or not admin
   useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        const token = localStorage.getItem('token')
-        if (!token) {
-          router.push('/login')
-          return
-        }
-
-        // For now, we'll just check if token exists
-        // In a real app, you'd want to verify the token with the backend
-        setIsAuthenticated(true)
-      } catch (error) {
-        console.error('Auth check failed:', error)
-        localStorage.removeItem('token')
+    if (!isLoading) {
+      if (!user) {
         router.push('/login')
-      } finally {
-        setIsLoading(false)
+        return
+      }
+      if (!user.isAdmin) {
+        router.push('/login')
+        return
       }
     }
-
-    checkAuth()
-  }, [router])
+  }, [user, isLoading, router])
 
   // Show loading state while checking authentication
   if (isLoading) {
@@ -52,7 +41,7 @@ export default function AdminPage() {
   }
 
   // Don't render anything if not authenticated (will redirect)
-  if (!isAuthenticated) {
+  if (!user || !user.isAdmin) {
     return null
   }
 
@@ -60,14 +49,14 @@ export default function AdminPage() {
   const { data: calendarStatus, isLoading: calendarLoading, refetch } = useQuery({
     queryKey: ['calendar-status'],
     queryFn: authApi.getCalendarStatus,
-    enabled: isAuthenticated,
+    enabled: !!user,
   })
 
   // Query dashboard statistics
   const { data: dashboardStats, isLoading: statsLoading } = useQuery({
     queryKey: ['dashboard-stats'],
     queryFn: appointmentsApi.getDashboardStats,
-    enabled: isAuthenticated,
+    enabled: !!user,
   })
 
   const handleConnectCalendar = async () => {
@@ -108,7 +97,7 @@ export default function AdminPage() {
             </div>
             <Button
               onClick={() => {
-                localStorage.removeItem('token')
+                logout()
                 router.push('/login')
               }}
               variant="outline"

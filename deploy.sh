@@ -25,9 +25,32 @@ sudo docker-compose down
 echo "Building and starting services..."
 sudo docker-compose up -d --build
 
-# Wait for services to be ready
-echo "Waiting for services to start..."
-sleep 30
+# Wait for services to be ready with health checks
+echo "Waiting for services to be ready..."
+
+# Wait for PostgreSQL
+echo "Waiting for PostgreSQL..."
+while ! sudo docker-compose exec -T postgres pg_isready -U postgres >/dev/null 2>&1; do
+    echo "PostgreSQL is not ready yet..."
+    sleep 2
+done
+echo "PostgreSQL is ready!"
+
+# Wait for Backend API
+echo "Waiting for Backend API..."
+while ! curl -f -s http://localhost:3001 >/dev/null 2>&1; do
+    echo "Backend API is not ready yet..."
+    sleep 2
+done
+echo "Backend API is ready!"
+
+# Wait for Frontend
+echo "Waiting for Frontend..."
+while ! curl -f -s http://localhost >/dev/null 2>&1; do
+    echo "Frontend is not ready yet..."
+    sleep 2
+done
+echo "Frontend is ready!"
 
 # Check if services are running
 echo "Checking service status..."

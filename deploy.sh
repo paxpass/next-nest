@@ -17,6 +17,7 @@ if [ -d ".git" ]; then
     git pull origin feature/google-calendar-integration
 fi
 
+
 # Stop existing containers
 echo "Stopping existing containers..."
 sudo docker-compose down

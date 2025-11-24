@@ -10,13 +10,21 @@ jobs:
     runs-on: ubuntu-latest
     
     steps:
+    - name: Verify connection to EC2
+      run: |
+        echo "Testing connection to ${{ secrets.EC2_HOST }}"
+        # Test if the host is reachable
+        timeout 10 bash -c "</dev/tcp/${{ secrets.EC2_HOST }}/22" || echo "Port 22 is not accessible"
+    
     - name: Deploy to EC2
-      uses: appleboy/ssh-action@v0.1.7
+      uses: appleboy/ssh-action@v1.0.3
       with:
         host: ${{ secrets.EC2_HOST }}
         username: ubuntu
         key: ${{ secrets.EC2_SSH_KEY }}
         port: 22
+        timeout: 30s
+        command_timeout: 10m
         script: |
           # Debug: Show connection info
           echo "=== SSH Connection Successful ==="

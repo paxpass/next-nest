@@ -10,7 +10,7 @@ import { toast } from 'sonner'
 
 export default function AdminPage() {
   const router = useRouter()
-  const { user, logout, isLoading } = useAuth()
+  const { isAuthenticated, logout, isLoading } = useAuth()
   const [isConnecting, setIsConnecting] = useState(false)
   const [isDisconnecting, setIsDisconnecting] = useState(false)
   const [dashboardStats, setDashboardStats] = useState<any>(null)
@@ -18,24 +18,17 @@ export default function AdminPage() {
   const [statsLoading, setStatsLoading] = useState(true)
   const [calendarLoading, setCalendarLoading] = useState(true)
 
-  // Redirect if not authenticated or not admin
+  // Redirect if not authenticated
   useEffect(() => {
-    if (!isLoading) {
-      if (!user) {
-        router.push('/login')
-        return
-      }
-      if (user.role !== 'admin') {
-        router.push('/login')
-        return
-      }
+    if (!isLoading && !isAuthenticated) {
+      router.push('/login')
     }
-  }, [user, isLoading, router])
+  }, [isAuthenticated, isLoading, router])
 
   // Load dashboard data
   useEffect(() => {
     const loadDashboardData = async () => {
-      if (user && user.role === 'admin') {
+      if (isAuthenticated) {
         try {
           const [stats, calendar] = await Promise.all([
             appointmentsApi.getDashboardStats(),
@@ -53,7 +46,7 @@ export default function AdminPage() {
     }
 
     loadDashboardData()
-  }, [user])
+  }, [isAuthenticated])
 
   // Show loading state while checking authentication
   if (isLoading) {
@@ -65,9 +58,10 @@ export default function AdminPage() {
     )
   }
 
-  // if (!user || user.role !== 'admin') {
-  //   return null
-  // }
+  // Redirect if not authenticated
+  if (!isAuthenticated) {
+    return null
+  }
 
   const refetchCalendarStatus = async () => {
     try {

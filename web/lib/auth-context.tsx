@@ -2,27 +2,18 @@
 import React, { createContext, useContext, useState, useEffect } from 'react'
 import { authApi, setApiToken } from './api'
 
-interface User {
-  id: string
-  email: string
-  role: 'admin' | 'user'
-  firstName?: string
-  lastName?: string
-}
-
 interface AuthContextType {
-  user: User | null
   token: string | null
   login: (email: string, password: string) => Promise<void>
   logout: () => void
   isLoading: boolean
+  isAuthenticated: boolean
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(null)
-  const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
@@ -32,9 +23,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const savedToken = sessionStorage.getItem('token')
         if (savedToken) {
           setApiToken(savedToken)
-          const profile = await authApi.getProfile()
           setToken(savedToken)
-          setUser(profile)
         }
       } catch (error) {
         console.error('Auth check failed:', error)
@@ -56,10 +45,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       sessionStorage.setItem('token', response.access_token)
       setApiToken(response.access_token)
       setToken(response.access_token)
-      
-      // Get user profile
-      const profile = await authApi.getProfile()
-      setUser(profile)
     } catch (error) {
       console.error('Login failed:', error)
       throw new Error('Invalid credentials')
@@ -72,11 +57,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     sessionStorage.removeItem('token')
     setApiToken(null)
     setToken(null)
-    setUser(null)
   }
 
+  const isAuthenticated = !!token
+
   return (
-    <AuthContext.Provider value={{ user, token, login, logout, isLoading }}>
+    <AuthContext.Provider value={{ token, login, logout, isLoading, isAuthenticated }}>
       {children}
     </AuthContext.Provider>
   )

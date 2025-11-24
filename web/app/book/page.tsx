@@ -1,8 +1,6 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { calendarApi } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Calendar, Clock, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
@@ -18,19 +16,19 @@ export default function BookAppointmentPage() {
     notes: ''
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [availableSlots] = useState([
+    { startTime: '2024-11-25T09:00:00Z', endTime: '2024-11-25T10:00:00Z' },
+    { startTime: '2024-11-25T10:00:00Z', endTime: '2024-11-25T11:00:00Z' },
+    { startTime: '2024-11-25T11:00:00Z', endTime: '2024-11-25T12:00:00Z' },
+    { startTime: '2024-11-25T14:00:00Z', endTime: '2024-11-25T15:00:00Z' },
+    { startTime: '2024-11-25T15:00:00Z', endTime: '2024-11-25T16:00:00Z' },
+  ])
 
   // Set default date to today
   useEffect(() => {
     const today = new Date().toISOString().split('T')[0]
     setSelectedDate(today)
   }, [])
-
-  // Fetch available slots when date changes
-  const { data: availableSlots, isLoading: slotsLoading, refetch } = useQuery({
-    queryKey: ['available-slots', selectedDate],
-    queryFn: () => selectedDate ? calendarApi.getAvailableSlots(selectedDate, 60) : Promise.resolve([]),
-    enabled: !!selectedDate,
-  })
 
   const handleDateChange = (date: string) => {
     setSelectedDate(date)
@@ -47,16 +45,15 @@ export default function BookAppointmentPage() {
     setIsSubmitting(true)
     
     try {
-      // Here you would create the appointment
-      // For now, we'll just show a success message
+      // Mock appointment booking
+      await new Promise(resolve => setTimeout(resolve, 1000))
       toast.success('Appointment request submitted! You will receive a confirmation email.')
       
       // Reset form
       setFormData({ name: '', email: '', notes: '' })
       setSelectedSlot('')
-      refetch()
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Failed to book appointment')
+      toast.error('Failed to book appointment')
     } finally {
       setIsSubmitting(false)
     }
@@ -130,12 +127,7 @@ export default function BookAppointmentPage() {
                     </div>
                   )}
                   
-                  {slotsLoading ? (
-                    <div className="text-center py-8">
-                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-                      <p className="text-sm text-gray-500 mt-2">Loading available slots...</p>
-                    </div>
-                  ) : availableSlots && availableSlots.length > 0 ? (
+                  {availableSlots && availableSlots.length > 0 ? (
                     <div className="grid grid-cols-2 gap-2 max-h-60 overflow-y-auto">
                       {availableSlots.map((slot) => (
                         <button

@@ -112,7 +112,7 @@ export const usersApi = {
   },
 
   updateUser: async (id: string, userData: UpdateUserDto) => {
-    const response = await api.patch(`/users/${id}`, userData)
+    const response = await api.put(`/users/${id}`, userData)
     return response.data
   },
 
@@ -144,12 +144,12 @@ export const appointmentsApi = {
   },
 
   updateAppointment: async (id: string, updates: UpdateAppointmentDto) => {
-    const response = await api.patch(`/appointments/${id}`, updates)
+    const response = await api.put(`/appointments/${id}`, updates)
     return response.data
   },
 
   updateAppointmentStatus: async (id: string, status: 'pending' | 'confirmed' | 'cancelled' | 'completed') => {
-    const response = await api.patch(`/appointments/${id}/status`, { status })
+    const response = await api.put(`/appointments/${id}/status`, { status })
     return response.data
   },
 

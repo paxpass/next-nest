@@ -1,10 +1,9 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { authApi, appointmentsApi } from '@/lib/api'
-import { useAuth } from '@/lib/auth-context'
 import { Button } from '@/components/ui/button'
 import { Calendar, Settings, Users, Clock, AlertCircle, CheckCircle, LinkIcon, Unlink } from 'lucide-react'
 import Link from 'next/link'
@@ -12,50 +11,19 @@ import { toast } from 'sonner'
 
 export default function AdminPage() {
   const router = useRouter()
-  const { user, logout, isLoading } = useAuth()
   const [isConnecting, setIsConnecting] = useState(false)
   const [isDisconnecting, setIsDisconnecting] = useState(false)
-
-  // Redirect if not authenticated or not admin
-  useEffect(() => {
-    if (!isLoading) {
-      if (!user) {
-        router.push('/login')
-        return
-      }
-      if (!user.isAdmin) {
-        router.push('/login')
-        return
-      }
-    }
-  }, [user, isLoading, router])
-
-  // Show loading state while checking authentication or during SSR hydration
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-        <span className="ml-3 text-gray-600">Checking authentication...</span>
-      </div>
-    )
-  }
-
-  if (!user || !user.isAdmin) {
-    return null
-  }
 
   // Query calendar connection status
   const { data: calendarStatus, isLoading: calendarLoading, refetch } = useQuery({
     queryKey: ['calendar-status'],
     queryFn: authApi.getCalendarStatus,
-    enabled: !!user,
   })
 
   // Query dashboard statistics
   const { data: dashboardStats, isLoading: statsLoading } = useQuery({
     queryKey: ['dashboard-stats'],
     queryFn: appointmentsApi.getDashboardStats,
-    enabled: !!user,
   })
 
   const handleConnectCalendar = async () => {
@@ -96,7 +64,6 @@ export default function AdminPage() {
             </div>
             <Button
               onClick={() => {
-                logout()
                 router.push('/login')
               }}
               variant="outline"

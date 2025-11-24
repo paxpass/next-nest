@@ -1,6 +1,7 @@
 #!/bin/bash
 
 # Simple deployment script for BookSlate on EC2
+set -e  # Exit on any error
 
 echo "Starting deployment..."
 
@@ -18,11 +19,11 @@ fi
 
 # Stop existing containers
 echo "Stopping existing containers..."
-docker-compose down
+sudo docker-compose down
 
 # Build and start services
 echo "Building and starting services..."
-docker-compose up -d --build
+sudo docker-compose up -d --build
 
 # Wait for services to be ready
 echo "Waiting for services to start..."
@@ -30,14 +31,8 @@ sleep 30
 
 # Check if services are running
 echo "Checking service status..."
-docker-compose ps
+sudo docker-compose ps
 
 echo "Deployment complete!"
 echo "Frontend: http://$SERVER_IP"
 echo "Backend API: http://$SERVER_IP:3000"
-
-# Clean up old images
-echo "Cleaning up old Docker images..."
-docker system prune -f
-
-echo "Deployment finished successfully!"

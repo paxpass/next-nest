@@ -110,7 +110,6 @@ export default function UsersPage() {
           users={users}
           loading={loading}
           onEditUser={setEditingUser}
-          onUpdateUser={handleUpdateUser}
           onDeleteUser={handleDeleteUser}
         />
       </main>

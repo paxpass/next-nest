@@ -1,12 +1,11 @@
-import { Mail, Shield, Edit, Trash2, Users, UserX } from 'lucide-react'
+import { Mail, Shield, Edit, Trash2, Users } from 'lucide-react'
 import { format, parseISO } from 'date-fns'
-import type { User, UpdateUserDto } from '@/types'
+import type { User } from '@/types'
 
 interface UserListProps {
   users: User[]
   loading: boolean
   onEditUser: (user: User) => void
-  onUpdateUser: (userId: string, updates: UpdateUserDto) => Promise<void>
   onDeleteUser: (userId: string, userEmail: string) => Promise<void>
 }
 
@@ -14,7 +13,6 @@ export default function UserList({
   users, 
   loading, 
   onEditUser, 
-  onUpdateUser, 
   onDeleteUser 
 }: UserListProps) {
   const getRoleColor = (role: string) => {
@@ -23,10 +21,6 @@ export default function UserList({
       case 'user': return 'bg-blue-100 text-blue-800'
       default: return 'bg-gray-100 text-gray-800'
     }
-  }
-
-  const getStatusColor = (isActive: boolean) => {
-    return isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
   }
 
   return (
@@ -64,9 +58,6 @@ export default function UserList({
                     <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full mr-2 ${getRoleColor(user.role)}`}>
                       {user.role}
                     </span>
-                    <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(user.isActive)}`}>
-                      {user.isActive ? 'Active' : 'Inactive'}
-                    </span>
                   </div>
                   
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-600">
@@ -91,21 +82,6 @@ export default function UserList({
                   >
                     <Edit className="h-4 w-4 mr-1" />
                     Edit
-                  </button>
-                  
-                  <button
-                    onClick={() => onUpdateUser(user.id, { isActive: !user.isActive })}
-                    className={`inline-flex items-center px-3 py-1 border border-transparent rounded-md text-sm font-medium text-white ${
-                      user.isActive 
-                        ? 'bg-red-600 hover:bg-red-700'
-                        : 'bg-green-600 hover:bg-green-700'
-                    }`}
-                  >
-                    {user.isActive ? (
-                      <><UserX className="h-4 w-4 mr-1" />Deactivate</>
-                    ) : (
-                      <><Users className="h-4 w-4 mr-1" />Activate</>
-                    )}
                   </button>
                   
                   <button

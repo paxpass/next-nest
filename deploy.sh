@@ -24,7 +24,7 @@ sudo docker-compose down
 
 # Build and start services
 echo "Building and starting services..."
-sudo docker-compose up -d --build
+sudo docker-compose up --build
 
 # Quick wait and status check
 echo "Waiting 30 seconds for services to initialize..."

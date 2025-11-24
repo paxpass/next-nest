@@ -3,6 +3,8 @@ name: Deploy to AWS EC2
 on:
   push:
     branches: [ feature/google-calendar-integration ]
+    paths:
+      - 'docker-compose.yml'
   workflow_dispatch:
 
 jobs:

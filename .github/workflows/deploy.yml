@@ -8,7 +8,7 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    
+    timeout-minutes: 30         # Optional: limits job to 30 minutes
     steps:
     - name: Deploy to EC2
       uses: appleboy/ssh-action@v0.1.7
@@ -46,4 +46,3 @@ jobs:
           export GOOGLE_REDIRECT_URI="${{ secrets.GOOGLE_REDIRECT_URI }}"
           chmod +x deploy.sh
           ./deploy.sh
-        timeout: 600

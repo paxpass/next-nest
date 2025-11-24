@@ -17,18 +17,18 @@ export default function AdminPage() {
   const [isDisconnecting, setIsDisconnecting] = useState(false)
 
   // Redirect if not authenticated or not admin
-  useEffect(() => {
-    if (!isLoading) {
-      if (!user) {
-        router.push('/login')
-        return
-      }
-      if (!user.isAdmin) {
-        router.push('/login')
-        return
-      }
-    }
-  }, [user, isLoading, router])
+  // useEffect(() => {
+  //   if (!isLoading) {
+  //     if (!user) {
+  //       router.push('/login')
+  //       return
+  //     }
+  //     if (!user.isAdmin) {
+  //       router.push('/login')
+  //       return
+  //     }
+  //   }
+  // }, [user, isLoading, router])
 
   // Show loading state while checking authentication
   if (isLoading) {

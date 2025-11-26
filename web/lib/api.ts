@@ -21,6 +21,14 @@ const api = axios.create({
   },
 })
 
+// Create a separate API instance for public requests (no auth required)
+const publicApi = axios.create({
+  baseURL: API_URL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+})
+
 // Store token reference for API calls
 let authToken: string | null = null
 
@@ -137,7 +145,8 @@ export const usersApi = {
 // Appointments API
 export const appointmentsApi = {
   createAppointment: async (appointmentData: CreateAppointmentDto) => {
-    const response = await api.post('/appointments', appointmentData)
+    // Use publicApi for public booking (no auth required)
+    const response = await publicApi.post('/appointments', appointmentData)
     return response.data
   },
 
@@ -209,7 +218,8 @@ export const calendarApi = {
     const params = new URLSearchParams({ date })
     if (duration) params.append('duration', duration.toString())
     
-    const response = await api.get(`/calendar/available-slots?${params}`)
+    // Use publicApi for getting available slots (no auth required)
+    const response = await publicApi.get(`/calendar/available-slots?${params}`)
     return response.data
   },
 }

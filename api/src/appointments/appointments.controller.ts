@@ -22,18 +22,11 @@ export class AppointmentsController {
   constructor(private readonly appointmentsService: AppointmentsService) {}
 
   @Post()
-  // @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.CREATED)
   async createAppointment(
-    @Body() createAppointmentDto: CreateAppointmentDto,
-    @Request() req: any
+    @Body() createAppointmentDto: CreateAppointmentDto
   ): Promise<AppointmentResponseDto> {
-    // Use the authenticated user's ID instead of the one from DTO for security
-    const appointmentData = {
-      ...createAppointmentDto,
-      userId: req.user.id
-    };
-    return this.appointmentsService.create(appointmentData);
+    return this.appointmentsService.create(createAppointmentDto);
   }
 
   @Get()

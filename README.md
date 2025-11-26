@@ -2,6 +2,10 @@
 
 A modern, full-stack appointment booking application with seamless Google Calendar integration. Built for professionals who need an efficient, reliable way to manage appointments and client bookings.
 
+## 🎥 Demo Video
+
+![Demo Video](./assets/demo.mp4)
+
 ## 🚀 Features
 
 ### Core Functionality
@@ -159,59 +163,6 @@ docker-compose up --build -d
 
 # Check logs
 docker-compose logs -f
-```
-
-### Cloud Platforms
-
-#### AWS EC2
-```bash
-# Launch Ubuntu 22.04 LTS instance with security groups (ports 22, 80, 3000, 3001)
-ssh -i your-key.pem ubuntu@YOUR_EC2_IP
-sudo apt update && sudo apt install docker.io docker-compose git -y
-git clone https://github.com/emiedonmokumo/next-nest.git
-cd next-nest && docker-compose up --build -d
-```
-
-#### Google Cloud Platform
-```bash
-# Using Compute Engine
-gcloud compute instances create bookslate-server \
-  --image-family=ubuntu-2204-lts --image-project=ubuntu-os-cloud
-# SSH and deploy with Docker
-```
-
-#### DigitalOcean Droplet
-```bash
-# Create Ubuntu droplet, then:
-ssh root@YOUR_DROPLET_IP
-apt update && apt install docker.io docker-compose git -y
-git clone https://github.com/emiedonmokumo/next-nest.git
-cd next-nest && docker-compose up --build -d
-```
-
-#### Heroku
-```bash
-# Using Heroku CLI
-heroku create your-bookslate-app
-heroku addons:create heroku-postgresql:hobby-dev
-git push heroku main
-```
-
-#### Railway
-```bash
-# Connect GitHub repo to Railway
-# Add PostgreSQL service
-# Deploy automatically from Git
-```
-
-### VPS/Self-Hosted
-```bash
-# Any Linux server with Docker
-sudo apt update && sudo apt install docker.io docker-compose git -y
-git clone https://github.com/emiedonmokumo/next-nest.git
-cd next-nest
-# Configure environment variables
-docker-compose up --build -d
 ```
 
 For detailed deployment instructions, see [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md).

@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Kratos94!
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    depends_on:
+      - db
+    environment:
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: Kratos94!
+      DB_NAME: app
+      JWT_SECRET: supersecretjwt
+      # Set these in your environment or in Render, not committed
+      # GOOGLE_SERVICE_ACCOUNT_EMAIL: "..."
+      # GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY: "..."
+      # GOOGLE_CALENDAR_ID: "primary"
+      FRONTEND_ORIGIN: http://localhost:3000
+    ports:
+      - "3001:3000"
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:3001
+    ports:
+      - "3000:3000"
+
+volumes:
+  db-data:

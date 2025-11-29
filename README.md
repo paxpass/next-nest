@@ -5,7 +5,7 @@ A modern, full-stack appointment booking application with seamless Google Calend
 ## 🎥 Demo Video
 
 <video width="100%" controls>
-  <source src="https://github.com/emiedonmokumo/enext-nest/tree/feature/google-calendar-integration/assets/demo.mp4" type="video/mp4">
+  <source src="https://github.com/emiedonmokumo/next-nest/blob/feature/google-calendar-integration/assets/demo.mp4" type="video/mp4">
 </video>
 
 ## 🚀 Features

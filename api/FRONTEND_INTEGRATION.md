@@ -43,7 +43,7 @@ Authorization: Bearer <jwt-token>
 {
   "message": "Calendar connected successfully",
   "connected": true,
-  "adminEmail": "boro2dev@gmail.com"
+  "adminEmail": "admin@example.com"
 }
 ```
 
@@ -57,7 +57,7 @@ Authorization: Bearer <jwt-token>
 {
   "message": "Calendar is connected",
   "connected": true,
-  "adminEmail": "boro2dev@gmail.com"
+  "adminEmail": "admin@example.com"
 }
 ```
 
@@ -71,7 +71,7 @@ Authorization: Bearer <jwt-token>
 {
   "message": "Calendar disconnected successfully",
   "connected": false,
-  "adminEmail": "boro2dev@gmail.com"
+  "adminEmail": "admin@example.com"
 }
 ```
 

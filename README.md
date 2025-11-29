@@ -33,8 +33,8 @@ A modern, full-stack appointment booking application with seamless Google Calend
 - **Database**: PostgreSQL with TypeORM
 - **Authentication**: JWT with Passport
 - **Calendar API**: Google Calendar API integration
-- **Validation**: class-validator
-- **Security**: bcrypt for password hashing
+
+📖 **[See detailed API documentation →](api/README.md)**
 
 ### Frontend (Next.js)
 - **Framework**: Next.js 16 with React 19
@@ -66,25 +66,9 @@ cd next-nest
 
 ### 2. Environment Setup
 
-Create `.env` file in the `api` directory:
-```env
-# Database
-DATABASE_HOST=localhost
-DATABASE_PORT=5432
-DATABASE_USER=postgres
-DATABASE_PASSWORD=password123
-DATABASE_NAME=appointments_db
+**API Configuration** - See [api/README.md](api/README.md) for detailed setup
 
-# JWT
-JWT_SECRET=your-super-secure-jwt-secret
-
-# Google OAuth (for calendar integration)
-GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
-GOOGLE_CLIENT_SECRET=your-google-client-secret
-GOOGLE_REDIRECT_URI=http://localhost:3000/auth/google/callback
-```
-
-Create `.env.local` file in the `web` directory:
+**Frontend Configuration** - Create `.env.local` in `web` directory:
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:3001
 ```
@@ -106,22 +90,7 @@ cd ../web && npm install && npm run dev
 
 ## 🗄️ Database Schema
 
-### Users Table
-- `id` (UUID, Primary Key)
-- `email` (Unique)
-- `password` (Hashed)
-- `firstName`, `lastName`
-- `role` (admin/user)
-- `isActive` (Boolean)
-
-### Appointments Table
-- `id` (UUID, Primary Key)
-- `name`, `email` (Client details)
-- `preferredDateTime` (Timestamp)
-- `notes` (Optional)
-- `status` (pending/confirmed/cancelled/completed)
-- `googleEventId` (Calendar sync)
-- `user` (Relation to Users)
+For detailed database schema and API endpoints, see [API Documentation](api/README.md).
 
 ## 📅 Google Calendar Integration
 
@@ -171,30 +140,9 @@ For detailed deployment instructions, see [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE
 
 ## 📖 API Documentation
 
-### Appointment Endpoints
-```http
-GET    /appointments           # Get all appointments (admin) or user appointments
-POST   /appointments           # Create new appointment
-PUT    /appointments/:id       # Update appointment
-DELETE /appointments/:id       # Cancel appointment
-PATCH  /appointments/:id/status # Update appointment status (admin)
-```
+Complete API documentation with all endpoints, authentication, and examples:
 
-### Authentication Endpoints
-```http
-POST   /auth/register          # User registration
-POST   /auth/login             # User login
-GET    /auth/google/url        # Get Google OAuth URL (admin)
-POST   /auth/google/callback   # Handle OAuth callback (admin)
-GET    /auth/calendar/status   # Check calendar connection
-POST   /auth/calendar/disconnect # Disconnect calendar (admin)
-```
-
-### Calendar Endpoints
-```http
-GET    /calendar/available-slots # Get available time slots
-POST   /calendar/events         # Create calendar event
-```
+📖 **[View API Documentation →](api/README.md)**
 
 ## 🧪 Testing
 

@@ -5,7 +5,7 @@ This guide explains how to set up Google Calendar integration for the BookSlate 
 ## Prerequisites
 
 1. A Google Cloud Console project
-2. Admin user with email `boro2dev@gmail.com` in your system
+2. Admin user configured in your system (set via ADMIN_EMAIL environment variable)
 
 ## Setup Steps
 
@@ -38,11 +38,12 @@ This guide explains how to set up Google Calendar integration for the BookSlate 
 GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=your-google-client-secret
 GOOGLE_REDIRECT_URI=http://localhost:3000/auth/google/callback
+ADMIN_EMAIL=your-admin-email@gmail.com
 ```
 
 ### 4. Admin User Setup
 
-Ensure you have an admin user with email `boro2dev@gmail.com` in your system. This user's calendar connection will be used for all appointment bookings.
+Ensure you have an admin user with the email specified in the ADMIN_EMAIL environment variable in your system. This user's calendar connection will be used for all appointment bookings.
 
 ## API Endpoints
 
@@ -136,7 +137,7 @@ Returns available appointment slots for the specified date.
 
 ## Testing
 
-1. Ensure admin user exists: `boro2dev@gmail.com`
+1. Ensure admin user exists with the email specified in ADMIN_EMAIL environment variable
 2. Set up Google OAuth credentials
 3. Test calendar connection flow
 4. Create and confirm an appointment to verify calendar integration

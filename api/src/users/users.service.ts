@@ -104,7 +104,11 @@ export class UsersService {
   }
 
   async getAdminCalendarTokens(): Promise<{ accessToken: string; refreshToken: string } | null> {
-    const adminEmail = 'boro2dev@gmail.com';
+    const adminEmail = process.env.ADMIN_EMAIL;
+    if (!adminEmail) {
+      throw new Error('ADMIN_EMAIL environment variable is not configured');
+    }
+    
     const admin = await this.usersRepository.findOne({
       where: { email: adminEmail },
     });

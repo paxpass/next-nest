@@ -75,8 +75,13 @@ export class CalendarService {
           const tokens = await this.usersService.getAdminCalendarTokens();
           
           if (tokens) {
+            const adminEmail = process.env.ADMIN_EMAIL;
+            if (!adminEmail) {
+              throw new BadRequestException('ADMIN_EMAIL environment variable is not configured');
+            }
+            
             await this.usersService.updateCalendarTokens(
-              'boro2dev@gmail.com',
+              adminEmail,
               credentials.access_token,
               credentials.refresh_token || tokens.refreshToken
             );

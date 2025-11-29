@@ -1,98 +1,221 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# BookSlate API - NestJS Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A robust NestJS-based REST API for the BookSlate appointment booking system with Google Calendar integration.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## 🛠️ Tech Stack
 
-## Description
+- **Framework**: NestJS with TypeScript
+- **Database**: PostgreSQL with TypeORM
+- **Authentication**: JWT with Passport
+- **Calendar API**: Google Calendar API integration
+- **Validation**: class-validator
+- **Security**: bcrypt for password hashing
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## 📋 Prerequisites
 
-## Project setup
+- Node.js 18+
+- PostgreSQL 15+
+- Google Cloud Console account (for calendar integration)
 
+## 🚀 Quick Start
+
+### 1. Environment Setup
+
+Copy the environment example file:
 ```bash
-$ npm install
+cp .env.example .env
 ```
 
-## Compile and run the project
+Update the `.env` file with your configuration:
+
+### Required Environment Variables
+
+- **ADMIN_EMAIL**: Email address of the admin user for Google Calendar integration
+- **GOOGLE_CLIENT_ID**: Google OAuth client ID from Google Cloud Console
+- **GOOGLE_CLIENT_SECRET**: Google OAuth client secret
+- **GOOGLE_REDIRECT_URI**: OAuth redirect URI (e.g., http://localhost:3000/auth/google/callback)
+- **DATABASE_HOST**: PostgreSQL database host
+- **DATABASE_PORT**: PostgreSQL database port
+- **DATABASE_USER**: PostgreSQL username
+- **DATABASE_PASSWORD**: PostgreSQL password
+- **DATABASE_NAME**: PostgreSQL database name
+- **JWT_SECRET**: Secret key for JWT token generation
+
+### Optional Environment Variables
+
+- **NODE_ENV**: Environment (development/production)
+- **PORT**: Application port (default: 3000)
+- **JWT_EXPIRES_IN**: JWT token expiration time (default: 1d)
+
+### 2. Installation
+
+```bash
+npm install
+```
+
+### 3. Database Setup
+
+```bash
+# Start PostgreSQL (if using Docker)
+docker-compose up postgres -d
+
+# The database will be automatically synced in development
+```
+
+### 4. Start Development Server
 
 ```bash
 # development
-$ npm run start
+npm run start
 
 # watch mode
-$ npm run start:dev
+npm run start:dev
 
 # production mode
-$ npm run start:prod
+npm run start:prod
 ```
 
-## Run tests
+The API will be available at:
+- **API**: http://localhost:3001
+- **API Documentation**: http://localhost:3001/api (if Swagger is configured)
+
+## 📅 Google Calendar Integration
+
+For detailed Google Calendar setup instructions, see [CALENDAR_SETUP.md](CALENDAR_SETUP.md).
+
+### Quick Setup:
+1. Create Google Cloud Console project
+2. Enable Google Calendar API
+3. Create OAuth 2.0 credentials
+4. Add credentials to `.env` file
+5. Create admin user with email specified in ADMIN_EMAIL
+
+## 🗄️ Database Schema
+
+### Users Table
+- `id` (UUID, Primary Key)
+- `email` (Unique)
+- `password` (Hashed)
+- `firstName`, `lastName`
+- `isAdmin` (Boolean)
+- `googleAccessToken`, `googleRefreshToken` (Calendar integration)
+- `createdAt`, `updatedAt` (Timestamps)
+
+### Appointments Table
+- `id` (UUID, Primary Key)
+- `clientName`, `clientEmail` (Client details)
+- `appointmentDate` (Timestamp)
+- `notes` (Optional)
+- `status` (PENDING/CONFIRMED/CANCELLED/COMPLETED)
+- `googleEventId` (Calendar sync)
+- `user` (Relation to Users)
+- `createdAt`, `updatedAt` (Timestamps)
+
+## 📖 API Endpoints
+
+### Authentication
+```http
+POST   /auth/login             # User login
+GET    /auth/google/url        # Get Google OAuth URL (admin)
+POST   /auth/google/callback   # Handle OAuth callback (admin)
+GET    /auth/calendar/status   # Check calendar connection
+POST   /auth/calendar/disconnect # Disconnect calendar (admin)
+```
+
+### Users
+```http
+GET    /users                  # Get all users (admin)
+POST   /users                  # Create user (admin)
+GET    /users/:id              # Get user by ID
+PUT    /users/:id              # Update user
+DELETE /users/:id              # Delete user (admin)
+```
+
+### Appointments
+```http
+GET    /appointments           # Get appointments
+POST   /appointments           # Create appointment
+GET    /appointments/:id       # Get appointment by ID
+PUT    /appointments/:id       # Update appointment
+DELETE /appointments/:id       # Delete appointment
+PATCH  /appointments/:id/status # Update status (admin)
+```
+
+### Calendar
+```http
+GET    /calendar/available-slots # Get available time slots
+POST   /calendar/events         # Create calendar event
+PUT    /calendar/events/:id     # Update calendar event
+DELETE /calendar/events/:id     # Delete calendar event
+```
+
+## 🔐 Authentication & Authorization
+
+### User Roles
+- **Admin**: Full access, calendar management
+- **User**: Limited access to own data
+
+### JWT Implementation
+- Secure token-based authentication
+- Role-based guards for endpoint protection
+- Configurable token expiration
+
+## 🧪 Testing
 
 ```bash
 # unit tests
-$ npm run test
+npm run test
 
 # e2e tests
-$ npm run test:e2e
+npm run test:e2e
 
 # test coverage
-$ npm run test:cov
+npm run test:cov
 ```
 
-## Deployment
+## 🚀 Production Deployment
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+### Environment Configuration
+- Set `NODE_ENV=production`
+- Use strong JWT secrets
+- Configure proper database credentials
+- Set up SSL/HTTPS
+- Configure CORS properly
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### Database
+- Disable `synchronize` in production
+- Run migrations manually
+- Set up proper backup strategy
 
+## 📚 Additional Resources
+
+- [NestJS Documentation](https://docs.nestjs.com)
+- [Calendar Integration Guide](CALENDAR_SETUP.md)
+- [Frontend Integration](FRONTEND_INTEGRATION.md)
+- [Main Project README](../README.md)
+
+## 🆘 Troubleshooting
+
+### Common Issues
+
+**Database Connection Error**
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+# Check PostgreSQL status
+docker-compose ps postgres
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+**Environment Variables Not Loading**
+```bash
+# Ensure .env file exists in api directory
+ls -la .env
+```
 
-## Resources
+**Google Calendar Integration Issues**
+```bash
+# Check calendar connection status
+curl http://localhost:3001/auth/calendar/status
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+## 📝 License
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+MIT License - see the [LICENSE](../LICENSE) file for details.

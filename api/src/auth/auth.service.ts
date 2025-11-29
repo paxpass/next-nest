@@ -76,7 +76,11 @@ export class AuthService {
     try {
       const { tokens } = await this.oauth2Client.getToken(code);
       
-      const adminEmail = 'boro2dev@gmail.com';
+      const adminEmail = process.env.ADMIN_EMAIL;
+      if (!adminEmail) {
+        throw new UnauthorizedException('ADMIN_EMAIL environment variable is not configured');
+      }
+      
       await this.usersService.updateCalendarTokens(
         adminEmail,
         tokens.access_token,
@@ -94,7 +98,11 @@ export class AuthService {
   }
 
   async getCalendarConnectionStatus(): Promise<CalendarConnectionResponseDto> {
-    const adminEmail = 'boro2dev@gmail.com';
+    const adminEmail = process.env.ADMIN_EMAIL;
+    if (!adminEmail) {
+      throw new UnauthorizedException('ADMIN_EMAIL environment variable is not configured');
+    }
+    
     const admin = await this.usersService.findByEmail(adminEmail);
     
     if (!admin) {
@@ -115,7 +123,11 @@ export class AuthService {
   }
 
   async disconnectCalendar(): Promise<CalendarConnectionResponseDto> {
-    const adminEmail = 'boro2dev@gmail.com';
+    const adminEmail = process.env.ADMIN_EMAIL;
+    if (!adminEmail) {
+      throw new UnauthorizedException('ADMIN_EMAIL environment variable is not configured');
+    }
+    
     await this.usersService.removeCalendarTokens(adminEmail);
     
     return {

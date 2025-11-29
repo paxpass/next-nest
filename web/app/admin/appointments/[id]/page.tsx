@@ -234,19 +234,6 @@ export default function AppointmentDetailPage() {
                     </div>
                   )}
                 </div>
-                
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    User Account
-                  </label>
-                  <div className="flex items-center text-gray-900">
-                    <User className="h-4 w-4 mr-2 text-gray-400" />
-                    {appointment.user 
-                      ? `${appointment.user.firstName || ''} ${appointment.user.lastName || ''}`.trim() || appointment.user.email
-                      : 'No user account'
-                    }
-                  </div>
-                </div>
               </div>
             </div>
             

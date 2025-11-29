@@ -41,19 +41,11 @@ export class AppointmentsController {
     return this.appointmentsService.getDashboardStats();
   }
 
-  @Get('my')
-  @UseGuards(JwtAuthGuard)
-  async getMyAppointments(@Request() req: any): Promise<AppointmentResponseDto[]> {
-    return this.appointmentsService.findByUserId(req.user.id);
-  }
-
   @Get(':id')
-  @UseGuards(JwtAuthGuard)
   async getAppointmentById(
-    @Param('id') id: string,
-    @Request() req: any
+    @Param('id') id: string
   ): Promise<AppointmentResponseDto> {
-    return this.appointmentsService.findById(id, req.user.id, req.user.isAdmin);
+    return this.appointmentsService.findById(id);
   }
 
   @Put(':id/status')
@@ -66,31 +58,28 @@ export class AppointmentsController {
   }
 
   @Put(':id')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, AdminGuard)
   async updateAppointment(
     @Param('id') id: string,
-    @Body() updateData: Partial<CreateAppointmentDto>,
-    @Request() req: any
+    @Body() updateData: Partial<CreateAppointmentDto>
   ): Promise<AppointmentResponseDto> {
-    return this.appointmentsService.update(id, updateData, req.user.id, req.user.isAdmin);
+    return this.appointmentsService.update(id, updateData);
   }
 
   @Delete(':id')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, AdminGuard)
   @HttpCode(HttpStatus.NO_CONTENT)
   async deleteAppointment(
-    @Param('id') id: string,
-    @Request() req: any
+    @Param('id') id: string
   ): Promise<void> {
-    return this.appointmentsService.delete(id, req.user.id, req.user.isAdmin);
+    return this.appointmentsService.delete(id);
   }
 
   @Put(':id/cancel')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, AdminGuard)
   async cancelAppointment(
-    @Param('id') id: string,
-    @Request() req: any
+    @Param('id') id: string
   ): Promise<AppointmentResponseDto> {
-    return this.appointmentsService.cancel(id, req.user.id, req.user.isAdmin);
+    return this.appointmentsService.cancel(id);
   }
 }

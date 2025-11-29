@@ -166,7 +166,7 @@ export default function AppointmentsPage() {
                         </span>
                       </div>
                       
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm text-gray-600">
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm text-gray-600">
                         <div className="flex items-center">
                           <Mail className="h-4 w-4 mr-2" />
                           {appointment.email}
@@ -174,10 +174,6 @@ export default function AppointmentsPage() {
                         <div className="flex items-center">
                           <Clock className="h-4 w-4 mr-2" />
                           {format(parseISO(appointment.preferredDateTime), 'PPp')}
-                        </div>
-                        <div className="flex items-center">
-                          <User className="h-4 w-4 mr-2" />
-                          {appointment.user ? `${appointment.user.firstName || ''} ${appointment.user.lastName || ''}`.trim() || appointment.user.email : 'N/A'}
                         </div>
                         {appointment.notes && (
                           <div className="flex items-center">

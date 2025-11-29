@@ -15,9 +15,6 @@ export class CreateAppointmentDto {
   @IsString()
   @MaxLength(500)
   notes?: string;
-
-  @IsUUID()
-  userId: string;
 }
 
 export class AppointmentResponseDto {
@@ -27,10 +24,6 @@ export class AppointmentResponseDto {
   preferredDateTime: Date;
   notes?: string;
   status: string;
-  user: {
-    id: string;
-    email: string;
-  };
   createdAt: Date;
   updatedAt: Date;
 }

@@ -19,8 +19,8 @@ export class Appointment {
   @Column()
   email: string;
 
-  @ManyToOne(() => User, user => user.appointments)
-  user: User;
+  @ManyToOne(() => User, user => user.appointments, { nullable: true })
+  user?: User;
 
   @Column({ type: 'timestamp' })
   preferredDateTime: Date;

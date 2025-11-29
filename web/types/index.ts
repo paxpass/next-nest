@@ -43,7 +43,6 @@ export interface CreateAppointmentDto {
   email: string
   preferredDateTime: string
   notes?: string
-  userId?: string
 }
 
 export interface UpdateAppointmentDto {

@@ -26,25 +26,16 @@ export class AppointmentsService {
   ) {}
 
   async create(createAppointmentDto: CreateAppointmentDto): Promise<AppointmentResponseDto> {
-    // Verify user exists
-    const user = await this.userRepository.findOne({
-      where: { id: createAppointmentDto.userId }
-    });
-
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-
     // Validate appointment date is in the future
     const preferredDateTime = new Date(createAppointmentDto.preferredDateTime);
     if (preferredDateTime <= new Date()) {
       throw new BadRequestException('Appointment date must be in the future');
     }
 
-    // Check for conflicting appointments (optional business rule)
+    // Check for conflicting appointments with same email and time
     const existingAppointment = await this.appointmentRepository.findOne({
       where: {
-        user: { id: createAppointmentDto.userId },
+        email: createAppointmentDto.email,
         preferredDateTime,
         status: AppointmentStatus.CONFIRMED
       }
@@ -59,7 +50,6 @@ export class AppointmentsService {
       email: createAppointmentDto.email,
       preferredDateTime,
       notes: createAppointmentDto.notes,
-      user,
       status: AppointmentStatus.PENDING
     });
 
@@ -73,7 +63,6 @@ export class AppointmentsService {
 
   async findAll(): Promise<AppointmentResponseDto[]> {
     const appointments = await this.appointmentRepository.find({
-      relations: ['user'],
       order: { createdAt: 'DESC' }
     });
     return appointments.map(appointment => this.mapToResponseDto(appointment));
@@ -99,28 +88,13 @@ export class AppointmentsService {
     };
   }
 
-  async findByUserId(userId: string): Promise<AppointmentResponseDto[]> {
-    const appointments = await this.appointmentRepository.find({
-      where: { user: { id: userId } },
-      relations: ['user'],
-      order: { preferredDateTime: 'ASC' }
-    });
-    return appointments.map(appointment => this.mapToResponseDto(appointment));
-  }
-
-  async findById(id: string, userId: string, isAdmin: boolean): Promise<AppointmentResponseDto> {
+  async findById(id: string): Promise<AppointmentResponseDto> {
     const appointment = await this.appointmentRepository.findOne({
-      where: { id },
-      relations: ['user']
+      where: { id }
     });
 
     if (!appointment) {
       throw new NotFoundException('Appointment not found');
-    }
-
-    // Users can only view their own appointments unless they're admin
-    if (!isAdmin && appointment.user.id !== userId) {
-      throw new ForbiddenException('You can only view your own appointments');
     }
 
     return this.mapToResponseDto(appointment);
@@ -128,8 +102,7 @@ export class AppointmentsService {
 
   async updateStatus(id: string, status: AppointmentStatus): Promise<AppointmentResponseDto> {
     const appointment = await this.appointmentRepository.findOne({
-      where: { id },
-      relations: ['user']
+      where: { id }
     });
 
     if (!appointment) {
@@ -174,22 +147,14 @@ export class AppointmentsService {
 
   async update(
     id: string, 
-    updateData: Partial<CreateAppointmentDto>, 
-    userId: string, 
-    isAdmin: boolean
+    updateData: Partial<CreateAppointmentDto>
   ): Promise<AppointmentResponseDto> {
     const appointment = await this.appointmentRepository.findOne({
-      where: { id },
-      relations: ['user']
+      where: { id }
     });
 
     if (!appointment) {
       throw new NotFoundException('Appointment not found');
-    }
-
-    // Users can only update their own appointments unless they're admin
-    if (!isAdmin && appointment.user.id !== userId) {
-      throw new ForbiddenException('You can only update your own appointments');
     }
 
     // Prevent updating completed appointments
@@ -248,37 +213,25 @@ export class AppointmentsService {
     return this.mapToResponseDto(updatedAppointment);
   }
 
-  async delete(id: string, userId: string, isAdmin: boolean): Promise<void> {
+  async delete(id: string): Promise<void> {
     const appointment = await this.appointmentRepository.findOne({
-      where: { id },
-      relations: ['user']
+      where: { id }
     });
 
     if (!appointment) {
       throw new NotFoundException('Appointment not found');
-    }
-
-    // Users can only delete their own appointments unless they're admin
-    if (!isAdmin && appointment.user.id !== userId) {
-      throw new ForbiddenException('You can only delete your own appointments');
     }
 
     await this.appointmentRepository.remove(appointment);
   }
 
-  async cancel(id: string, userId: string, isAdmin: boolean): Promise<AppointmentResponseDto> {
+  async cancel(id: string): Promise<AppointmentResponseDto> {
     const appointment = await this.appointmentRepository.findOne({
-      where: { id },
-      relations: ['user']
+      where: { id }
     });
 
     if (!appointment) {
       throw new NotFoundException('Appointment not found');
-    }
-
-    // Users can only cancel their own appointments unless they're admin
-    if (!isAdmin && appointment.user.id !== userId) {
-      throw new ForbiddenException('You can only cancel your own appointments');
     }
 
     if (appointment.status === AppointmentStatus.COMPLETED) {
@@ -316,10 +269,6 @@ export class AppointmentsService {
       preferredDateTime: appointment.preferredDateTime,
       notes: appointment.notes,
       status: appointment.status,
-      user: {
-        id: appointment.user.id,
-        email: appointment.user.email
-      },
       createdAt: appointment.createdAt,
       updatedAt: appointment.updatedAt
     };

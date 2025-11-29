@@ -2,12 +2,6 @@
 
 A modern, full-stack appointment booking application with seamless Google Calendar integration. Built for professionals who need an efficient, reliable way to manage appointments and client bookings.
 
-## 🎥 Demo Video
-
-<video width="100%" controls>
-  <source src="https://github.com/emiedonmokumo/next-nest/blob/feature/google-calendar-integration/assets/demo.mp4" type="video/mp4">
-</video>
-
 ## 🚀 Features
 
 ### Core Functionality

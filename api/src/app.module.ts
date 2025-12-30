@@ -24,6 +24,7 @@ import { CalendarModule } from './calendar/calendar.module';
     ssl: {
       rejectUnauthorized: false,
     },
+    family: 4,
   },
 }),
     AppointmentsModule,

@@ -24,6 +24,9 @@ import { CalendarModule } from './calendar/calendar.module';
       entities: [__dirname + '/**/*.entity{.ts,.js}'],
       synchronize: process.env.NODE_ENV !== 'production', // Only sync in development
       logging: process.env.NODE_ENV === 'development',
+      ssl: {
+    rejectUnauthorized: false,
+  },
     }),
     AppointmentsModule,
     UsersModule,

@@ -7,6 +7,7 @@ export class AppController {
 
   @Get()
   getApiDocs() {
+    console.log(process.env.DATABASE_URL);
     return this.appService.getApiDocs();
   }
 }

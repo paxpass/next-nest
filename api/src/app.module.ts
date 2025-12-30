@@ -16,15 +16,14 @@ import { CalendarModule } from './calendar/calendar.module';
     }),
     TypeOrmModule.forRoot({
   type: 'postgres',
-  host: 'db.rexcuhwrqhxmbpjnletd.supabase.co',
-  port: 5432,
-  username: 'postgres',
-  password: process.env.DATABASE_PASSWORD, // Supabase DB password
-  database: 'postgres',
-  entities: [__dirname + '/**/*.entity{.ts,.js}'],
+  url: process.env.DATABASE_URL,
+  autoLoadEntities: true,
   synchronize: false,
-  ssl: {
-    rejectUnauthorized: false,
+  ssl: true,
+  extra: {
+    ssl: {
+      rejectUnauthorized: false,
+    },
   },
 }),
     AppointmentsModule,

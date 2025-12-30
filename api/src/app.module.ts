@@ -15,19 +15,18 @@ import { CalendarModule } from './calendar/calendar.module';
       envFilePath: '.env',
     }),
     TypeOrmModule.forRoot({
-      type: 'postgres',
-      host: process.env.DATABASE_HOST || 'localhost',
-      port: parseInt(process.env.DATABASE_PORT || '5432'),
-      username: process.env.DATABASE_USER || 'postgres',
-      password: process.env.DATABASE_PASSWORD || 'password123',
-      database: process.env.DATABASE_NAME || 'appointments_db',
-      entities: [__dirname + '/**/*.entity{.ts,.js}'],
-      synchronize: process.env.NODE_ENV !== 'production', // Only sync in development
-      logging: process.env.NODE_ENV === 'development',
-      ssl: {
+  type: 'postgres',
+  host: 'db.rexcuhwrqhxmbpjnletd.supabase.co',
+  port: 5432,
+  username: 'postgres',
+  password: process.env.DATABASE_PASSWORD, // Supabase DB password
+  database: 'postgres',
+  entities: [__dirname + '/**/*.entity{.ts,.js}'],
+  synchronize: false,
+  ssl: {
     rejectUnauthorized: false,
   },
-    }),
+}),
     AppointmentsModule,
     UsersModule,
     AuthModule,
